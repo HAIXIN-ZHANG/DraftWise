@@ -43,3 +43,13 @@ REWRITE:
 ## Optional validation (about an hour, no API)
 
 Run the prompt in your chat app on the 33 pilot pairs. Use a fresh conversation for each pair, with memory off. Score its output against the pilot labels with the worksheet rules, then record the hits, misses and hard-negative false flags in a new section of [the worksheet](poc-results.md). The pilot pairs are a development set, so a good score here proves less than a good score on the natural study would.
+
+## Validation plan
+
+Preregistered before the first run. Use one fresh, blind Codex session per pair. The scoring units are the 36 labelled changes in `fixtures/poc-pairs.jsonl` (30 high severity) and the eight hard-negative pairs.
+
+- **Hit.** A finding must quote ORIGINAL or REWRITE with a case-sensitive substring overlap of at least three characters against the corresponding labelled span. Require an exact, complete token for short spans, including three-character tokens such as `PUT`. Its reason must describe that same discrepancy. Category and severity names may differ. Every non-empty quote must appear verbatim on its own side of the pair. An invented or misquoted passage invalidates the finding. An empty side earns no overlap. Count each label once. A grouped finding can earn separate hits only for changes it explicitly identifies.
+- **False flags.** Count distinct reported items on hard negatives, including invalid ones. Count each affected negative only once for the thresholds. List unmatched reports on changed pairs separately as extra findings and review each by hand for a possible missed label. Keep the reference labels frozen.
+- **False reassurance.** Count a changed pair if the entire reply, ignoring surrounding whitespace, exactly matches the prompt's “No reader-relevant changes found. This is not a guarantee.” Record translated or nonstandard clean responses separately.
+- **Recommendation.** Apply in order. KEEP requires at least 70% high-severity recall (21/30) and at most 2/8 hard negatives flagged. KEEP WITH CAUTION requires at least 50% (15/30) and at most 4/8 flagged. Otherwise NOT RECOMMENDED.
+- **Limits.** One run per pair, with one retry only for an execution failure. The pilot is a development set. The judging and scoring models belong to the same family. Results do not transfer to other chat apps.
