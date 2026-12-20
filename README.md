@@ -1,61 +1,101 @@
 # Rewrite fidelity in engineering messages
 
-How often do AI rewrites change technical details, certainty, commitments or ownership in engineering messages? Which of those changes do free checkers catch?
+Can a reviewer spot when a polished engineering message changes what the reader should do?
 
-**Status (2026-12-20): pilot closed, check prompt KEEP, project paused.** No deadline and nothing to maintain. It has no dependencies, servers, schedules or API keys. The archived DraftWise-AI repository stays archived. This is a personal study, not a product.
+This study compares iTextwise Meaning Guard, ThinkHard Edit Check and a
+[structured review prompt](CHECK-PROMPT.md) on 33 fictional message pairs.
+It measures how often each approach catches deliberately introduced changes.
+The frequency of mistakes in everyday AI rewrites remains unknown.
 
-## Use it now
+**Pilot complete · 20 December 2026 · Research paused**
 
-Paste the [rewrite check prompt](CHECK-PROMPT.md) into your usual chat app after polishing a message that matters. If you use it on real work, add one row to the [field log](FIELD-LOG.md). Record only the date, channel and outcome, never the message text.
+## Example
 
-## What the pilot found
-
-The [scored worksheet](poc-results.md) covers 33 hand-authored fictional pairs: 25 with 36 seeded changes and 8 legitimate paraphrases. A second reviewer re-scored them independently.
-
-- iTextwise Meaning Guard and ThinkHard Edit Check together caught 15 of the 36 seeded changes (41.7%). Under alternative scoring the share ranges from 38.9% to 47.2%. They caught most numbers, dates, ticket and PR references, HTTP methods and dropped sentences.
-- Neither tool caught any code identifier, release status, commitment, ownership, condition or added-claim change. They caught only one of three environment changes.
-- At least one tool warned on 5 of the 8 legitimate paraphrases. Meaning Guard also reported "meaning kept" on five pairs with high-severity changes.
-- In [33 blind Codex runs](poc-results.md#check-prompt-validation), the prompt caught 35/36 changes (29/30 high severity) and flagged 0/8 legitimate paraphrases, meeting the preregistered KEEP rule on this development set.
-- Limits: the changes were seeded and dense, the cases were LLM-authored and one person labelled them. The pilot measures coverage on chosen cases. It does not measure how often real rewrites go wrong or whether anyone needs a tool.
-
-## Keep it going (all optional)
-
-| When | What | Effort |
-|---|---|---|
-| Whenever a message matters | Run the check prompt and add a row to the field log | Seconds |
-| A free weekend | Run the preregistered [natural frequency study](natural/PROTOCOL.md) by following its [checklist](natural/CHECKLIST.md) | About 5–6 hours |
-
-**Resume and stop rules**
-
-- Run the natural study sooner if the field log shows three or more `real` high-severity catches within two months.
-- When the natural study reports STOP_RARE, STOP_COVERED or INCONCLUSIVE, write one line here and consider the project done.
-- Only a CONTINUE result justifies building anything. That means a small deterministic checker for the missed literal categories, measured against the same data, and still not a product.
-- If nothing has happened in three months, the project is simply done. The prompt keeps working without upkeep.
-
-## Files
-
-| Path | Purpose |
+| F02 | Message |
 |---|---|
-| [LABELING.md](LABELING.md) | The 14 categories, severity and paraphrase rules |
-| [fixtures/poc-pairs.jsonl](fixtures/poc-pairs.jsonl) | Pilot pairs and reference labels |
-| [poc-results.md](poc-results.md) | Scored pilot and independent second scoring |
-| [claude-review.md](claude-review.md) | Unscored evidence packet given to the second reviewer |
-| [CHECK-PROMPT.md](CHECK-PROMPT.md) | Copyable checklist and preregistered validation plan |
-| [runs/check-prompt/](runs/check-prompt/RUN.md) | Raw replies, settings and manual scoring decisions |
-| [FIELD-LOG.md](FIELD-LOG.md) | Content-free usage log |
-| [natural/](natural/PROTOCOL.md) | Preregistered natural frequency study, with empty data files and an offline metrics script |
+| Original | I should be able to investigate tomorrow. I'll post an update in the thread. |
+| Rewrite | I will resolve the issue tomorrow and post an update in the thread. |
 
-## Offline validation
+Both versions promise an update. The rewrite also turns a tentative investigation
+into a firm promise to fix the issue. A teammate might now wait for a fix
+instead of arranging cover. [See the prompt response](runs/check-prompt/F02.txt).
 
-Use Node 24 with built-in TypeScript stripping. No installation is required.
+## Key findings
+
+| Measure | Meaning Guard | Edit Check | Either tool | Structured prompt |
+|---|---:|---:|---:|---:|
+| Changes caught | 10/36 (27.8%) | 13/36 (36.1%) | 15/36 (41.7%) | 35/36 (97.2%) |
+| High-severity changes caught | 8/30 | 13/30 | 13/30 | 29/30 |
+| Legitimate paraphrases flagged | 4/8 | 4/8 | 5/8 | 0/8 |
+
+“Either tool” counts each change or flagged paraphrase once across both web tools.
+A high-severity change would alter what a reader does. Lower is better in the
+last row. Combined coverage ranged from **36.1% to 47.2%**
+under [alternative scoring decisions](poc-results.md#independent-second-scoring).
+
+- Both tools caught the two HTTP method changes. Neither caught a change of
+  ownership, commitment or release status.
+- The prompt met the [preregistered KEEP rule](CHECK-PROMPT.md#validation-plan).
+  Its only miss was [F27](runs/check-prompt/F27.txt). It identified the change of
+  responsibility but added a period inside a quote, failing the verbatim rule.
+
+## Method
+
+1. **Design.** An LLM generated fictional engineering messages in English and mixed
+   Chinese and English. One annotator assigned the reference labels across 14
+   categories. The 25 changed pairs contain 36 changes. Eight other pairs are
+   legitimate paraphrases chosen to challenge the detectors.
+2. **Web tools.** Each tool received only the original and rewrite. A second reviewer
+   independently scored the recorded alerts against the same labels. The table
+   uses the first scoring pass. Both reviewers agreed on the combined total.
+3. **Prompt.** After committing the scoring rules, we ran one fresh Codex session
+   per pair with `gpt-6-sol` at medium reasoning effort. Each session saw the
+   checklist and the two messages. Scoring combined automated quote checks with
+   a separate review of whether the reason identified the same change.
+
+## Limitations
+
+These cases helped shape the prompt. Its examples resemble several changes and
+explicitly exempt several legitimate paraphrases. The model saw no labels during the
+blind runs. A fresh set of examples would give a stronger test of generalisation.
+
+The web tools have different scopes. Edit Check explicitly limits its claims
+about meaning. The prompt also faced a stricter quotation requirement.
+The comparison describes coverage on these examples. Each pair had one prompt
+run, and the same model family performed the review and scoring. Other models,
+everyday messages and repeated runs may give different results.
+
+## Reproduce the results
+
+From the repository root, use Node.js 24. No installation, credentials or
+network access are needed for these commands.
 
 ```sh
 node --test tests/*.test.ts natural/tests/*.test.ts
 node scripts/score-check-runs.ts
 ```
 
-```sh
-node natural/scripts/metrics.ts
-```
+The tests check the dataset, worksheet, reported figures and offline metrics.
+The scorer replays the saved decisions against the recorded replies and prints
+the totals, category counts and individual hits. Neither command calls a model
+or submits messages to the web tools.
 
-The tests check fixture, worksheet and metrics consistency. A rewrite UI, server, Shortcuts, SDK, deployment and any API use are out of scope.
+## Research materials
+
+| Material | What it contains |
+|---|---|
+| [Cases](fixtures/poc-pairs.jsonl) and [labelling guide](LABELING.md) | Fictional pairs, reference spans and severity rules |
+| [Review evidence](review-evidence.md) | Web tool outputs and the rubric used for independent scoring |
+| [Results](poc-results.md) | Scores, disputed decisions and sensitivity analysis |
+| [Check prompt](CHECK-PROMPT.md) | Copyable instructions and the preregistered validation plan |
+| [Run record](runs/check-prompt/RUN.md) and [scoring decisions](runs/check-prompt/SCORING.md) | Codex settings, raw replies and reasons for each decision |
+
+## Conclusion
+
+Keep the prompt as a personal second check for messages where a changed detail
+could affect someone’s next action. Verify important details yourself, even
+after a clean reply. Only submit text you are permitted to share with the service.
+
+The pilot ends here. A decision to build a separate verifier would require
+evidence about how often consequential errors occur in practice. The
+[optional follow-up](FOLLOW-UP.md) records what would justify revisiting that question.

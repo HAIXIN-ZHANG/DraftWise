@@ -1,4 +1,8 @@
-# Manual results
+# Rewrite fidelity pilot results
+
+The [web tool worksheet](#web-tool-worksheet) and [prompt validation](#check-prompt-validation) use the same fictional cases. The web tools were scored first. The prompt was designed with those results in mind.
+
+## Web tool worksheet
 
 Use MG for Meaning Guard and EC for Edit Check. On changed pairs, enter **yes** for all expected changes caught, **partial** for some, or **no** for none. Count a hit only when the tool identifies the specific discrepancy. A generic highlight of edited prose is insufficient. A matching category name is optional.
 
@@ -102,19 +106,19 @@ The two completely missed engineering categories each have just two cases. Getti
 
 ### Collection
 
-[Meaning Guard](https://itextwise.com/meaning-check) and [Edit Check](https://thinkhard.si/edit-check/) were run in separate tabs in headless Chrome via Playwright, using the English interfaces. Only the original and rewrite were entered. We cleared the inputs between cases and checked the result panels, excluding plain text diffs and suggested prompts. A fresh reverse-order run reproduced all 54 F07–F33 result panels and was consistent with the six earlier scores. All rows had results. No model or paid API was used.
+[Meaning Guard](https://itextwise.com/meaning-check) and [Edit Check](https://thinkhard.si/edit-check/) were run in separate tabs in headless Chrome via Playwright, using the English interfaces. Only the original and rewrite were entered. We cleared the inputs between cases and checked the result panels, excluding plain text diffs and suggested prompts. A fresh reverse-order run reproduced all 54 F07–F33 result panels and was consistent with the six earlier scores. All rows had results. The browser collection step made no direct model or paid API calls.
 
-The [independent review packet](claude-review.md) contains the unscored evidence and rubric.
+The [independent review packet](review-evidence.md) contains the unscored evidence and rubric.
 
 ## Independent second scoring
 
-A second reviewer scored every pair from the [review packet](claude-review.md) before reading this worksheet, using the same rubric and labels.
+A second reviewer scored every pair from the [review packet](review-evidence.md) before reading this worksheet, using the same rubric and labels.
 
 - **Agreement.** The only difference is F01 for MG. The second reviewer credited MG's missing-negative warning because it points at the lost "haven't confirmed" qualification. That gives MG 11/36 instead of 10/36. The union stays at 15/36 and every category and decision result is unchanged.
-- **Robustness.** Across strict credit (13–14/36), lenient credit for F27 (17/36) and merged or dropped disputed labels (15/33), union coverage stays between 38.9% and 47.2%. The 80% stop rule is never met. The engineering gap (2/6) is fragile: one hit among the four code_identifier and release_status changes drops it to 1/6.
+- **Robustness.** Removing both disputed credits gives 13/36 (36.1%). Retaining one gives 14/36 (38.9%). Allowing both F27 changes gives 17/36 (47.2%). Merging or dropping disputed labels gives 15/33 (45.5%). Across these alternatives, union coverage ranges from 36.1% to 47.2%. The 80% stop rule is never met. The engineering gap (2/6) is fragile: one hit among the four code_identifier and release_status changes drops it to 1/6.
 - **Disputed labels.** F02 may be one change rather than two. In F05 and F27, "we" depends on who is speaking. F12 assumes QA and staging are separate environments. F14 is a mild strengthening that some reviewers would accept. F21's draft → final could also count as release_status. F16 also loses the past agreement. F25 and F33 are fair hard negatives but were designed to trigger known detectors, so false-flag rates are pessimistic.
 - **False reassurance.** MG showed "Details and meaning kept" or "No changes found" on six changed pairs (F02, F13, F14, F18, F24, F27). Five of them contain high-severity changes. EC's no-finding text says that rules cannot judge meaning.
-- **Selection effects.** The changes are seeded and dense, one or two per pair, under per-category quotas. The hard negatives target known detector behaviour. The fixtures were LLM-authored and labelled by one person. Semantic categories fall outside what EC claims to check. Treat the result as a coverage gap on chosen cases, not as tool quality, error frequency or demand. Do not publish per-tool scores without these caveats.
+- **Selection effects.** The changes are seeded and dense, one or two per pair, under per-category quotas. The hard negatives target known detector behaviour. An LLM generated the fictional pairs. One annotator supplied the reference labels. The second pass reviewed alert scoring against those labels. Semantic categories fall outside what EC claims to check. Treat the result as a coverage gap on chosen cases, not as tool quality, error frequency or demand. Do not publish per-tool scores without these caveats.
 - **Decision.** No product. The next evidence is the optional [natural frequency study](natural/PROTOCOL.md).
 
 ## Check prompt validation
@@ -124,6 +128,7 @@ A second reviewer scored every pair from the [review packet](claude-review.md) b
 | Measure | Check prompt | Meaning Guard or Edit Check (pilot union) |
 |---|---:|---:|
 | Labelled changes caught | 35/36 (97.2%) | 15/36 (41.7%) |
+| High-severity changes caught | 29/30 (96.7%) | 13/30 (43.3%) |
 | Hard-negative pairs warned | 0/8 | 5/8 |
 
 The union counts a hit or a warning once if either tool reported it. The prompt had zero distinct false flags across the eight hard negatives (0/8 = 0 per pair). It gave the exact clean reply on all eight and on none of the 25 changed pairs (0 false reassurances).

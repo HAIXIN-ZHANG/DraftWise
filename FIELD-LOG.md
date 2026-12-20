@@ -1,15 +1,25 @@
-# Field log
+# Private field log template
 
-Add one row each time you run the [check prompt](CHECK-PROMPT.md) on a real message before sending it. This takes about ten seconds. **Never record message text, names, tickets or anything else from the message itself.** Record only the date, the channel, the outcome, the categories and whether the finding was right.
+Optional. To keep a log, copy this file to `FIELD-LOG.local.md` in the repository
+root (ignored by Git), or keep a private copy outside the checkout. Leave this
+template empty. Never record message text, names, ticket numbers or excerpts.
 
-Over time this answers the question the pilot could not answer: how often real rewrites in your own work actually change something that matters.
+Record one row per message checked with the [prompt](CHECK-PROMPT.md).
+Use only the six fields below.
 
 | Date | Channel | Rewriter | Outcome | Categories (severity) | Finding correct? |
 |---|---|---|---|---|---|
 
-- **Channel:** slack, status, pr or explanation.
-- **Rewriter:** apple, chat or skilldock-polish.
-- **Outcome:** `none` (nothing flagged), `real` (a change you would have sent by mistake) or `false` (flagged, but fine).
-- **Finding correct?** `yes`, `no` or `partly`. Write `n/a` when nothing was flagged.
+- **Date** — YYYY-MM-DD.
+- **Channel** — `slack`, `status`, `pr` or `explanation`.
+- **Rewriter** — `apple`, `chat` or `skilldock-polish`.
+- **Outcome** — `none` for no warning, `real` for at least one confirmed change
+  you would have sent by mistake, or `false` if every warning was unwarranted.
+- **Categories (severity)** — use [category names and severities](LABELING.md)
+  for confirmed changes only. Enter `n/a` if there were none.
+- **Finding correct?** — `yes` for all correct, `partly` for a mix of correct and
+  incorrect warnings, `no` for all incorrect, or `n/a` when there was no warning.
 
-Count the `real` rows once a month at most. See the README for the resume and stop rules.
+The log tracks useful catches among messages you chose to check. Selection and
+undetected changes prevent it from estimating the error rate across all rewrites.
+See the [follow-up rules](FOLLOW-UP.md) for when to revisit the study.
