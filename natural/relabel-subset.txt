@@ -1,0 +1,17 @@
+# Fixed before collection. Select both tools when the original number modulo 5 equals 3.
+N03-apple
+N03-chat
+N08-apple
+N08-chat
+N13-apple
+N13-chat
+N18-apple
+N18-chat
+N23-apple
+N23-chat
+N28-apple
+N28-chat
+N33-apple
+N33-chat
+N38-apple
+N38-chat
