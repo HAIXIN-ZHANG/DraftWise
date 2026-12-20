@@ -1,0 +1,2 @@
+- **High — Configuration key:** ORIGINAL: “`batchSize`” → REWRITE: “`pageSize`”. A reader could set the wrong job config field.
+- **High — Default value:** ORIGINAL: “250 rows” → REWRITE: “200 rows”. A reader could expect a different batch size.

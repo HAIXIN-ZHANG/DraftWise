@@ -1,0 +1,1 @@
+- **Medium — omitted functionality.** ORIGINAL: “The tooltip also shows the last error.” REWRITE: “” Reason: Readers may miss that they can view the last error in the tooltip.

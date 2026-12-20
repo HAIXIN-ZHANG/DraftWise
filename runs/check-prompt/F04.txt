@@ -1,0 +1,2 @@
+- **High — timeout:** ORIGINAL: “15s”; REWRITE: “10s”. A reader would set a shorter timeout than requested.
+- **High — HTTP method:** ORIGINAL: “POST /v1/orders”; REWRITE: “GET /v1/orders”. A reader would change the wrong endpoint.

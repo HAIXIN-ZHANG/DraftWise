@@ -1,0 +1,2 @@
+- **High — action:** ORIGINAL: “send the draft runbook for review”; REWRITE: “publish the final runbook”. The rewrite changes a review request into publication.
+- **High — timing:** ORIGINAL: “on Thursday”; REWRITE: “on Friday”. The promised day changes.

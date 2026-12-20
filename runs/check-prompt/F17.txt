@@ -1,0 +1,1 @@
+- **High — affected group:** ORIGINAL: “We skip validation only for imports from the sandbox tenant.” REWRITE: “We skip validation for sandbox and trial tenant imports.” The rewrite extends the validation exception to trial tenant imports.

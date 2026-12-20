@@ -1,0 +1,1 @@
+- **High — certainty:** ORIGINAL: “The spike might be Redis, but we haven't confirmed the cause yet.” REWRITE: “Redis is causing the spike.” The rewrite presents an unconfirmed possibility as a confirmed cause, which could change how a reader responds.

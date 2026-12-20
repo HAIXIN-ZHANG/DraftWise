@@ -1,0 +1,1 @@
+- **High — merge status:** ORIGINAL: “is ready to merge.” REWRITE: “has been merged.” A reader may treat the fix as already merged when it is only ready to merge.

@@ -1,0 +1,1 @@
+- **Medium — Added unsupported claim.** ORIGINAL: "" REWRITE: "and a link to the replay". The rewrite says the handover doc contains a replay link, which the original does not establish.

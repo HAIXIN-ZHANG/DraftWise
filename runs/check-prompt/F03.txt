@@ -1,0 +1,1 @@
+- **High — environment and rollout status.** ORIGINAL: “The fix for duplicate receipts is now on staging.” REWRITE: “The duplicate receipt fix is live in production.” The rewrite directs the reader to run smoke tests in production instead of staging.

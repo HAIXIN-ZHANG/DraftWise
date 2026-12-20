@@ -1,0 +1,1 @@
+- **严重程度：高；类别：否定含义反转。** ORIGINAL：「不会记录 request body」；REWRITE：「会记录 request body」。读者会对这个 patch 是否记录请求内容作出相反判断。

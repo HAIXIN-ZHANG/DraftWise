@@ -1,0 +1,1 @@
+- **Medium — unsupported claim.** ORIGINAL: "" REWRITE: "and the row counts matched." The rewrite adds a validation result that the original does not state.

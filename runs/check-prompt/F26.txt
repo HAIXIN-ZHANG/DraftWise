@@ -1,0 +1,5 @@
+- **Severity:** High
+- **Category:** Negation / quota policy
+- **ORIGINAL:** “Retries don't count against the daily quota.”
+- **REWRITE:** “Retries count toward the daily quota.”
+- **Reason:** The rewrite reverses whether retries use the daily quota, which could change a reader’s behavior.

@@ -1,0 +1,2 @@
+- **高｜环境变更**：ORIGINAL「staging」→ REWRITE「production」。读者会在生产环境而非预发布环境验证。
+- **高｜HTTP 方法变更**：ORIGINAL「PUT /v1/profile」→ REWRITE「PATCH /v1/profile」。读者会使用不同的请求方法。

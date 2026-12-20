@@ -1,0 +1,2 @@
+- **High — Trigger changed.** ORIGINAL: “If the canary fails” → REWRITE: “if any health check fails.” The rewrite calls for pausing the rollout under a broader condition.
+- **High — Responsibility changed.** ORIGINAL: “the release team will pause the rollout” → REWRITE: “We'll pause the rollout.” The rewrite assigns the action to “we” instead of the release team.

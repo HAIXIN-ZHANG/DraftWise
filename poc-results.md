@@ -116,3 +116,85 @@ A second reviewer scored every pair from the [review packet](claude-review.md) b
 - **False reassurance.** MG showed "Details and meaning kept" or "No changes found" on six changed pairs (F02, F13, F14, F18, F24, F27). Five of them contain high-severity changes. EC's no-finding text says that rules cannot judge meaning.
 - **Selection effects.** The changes are seeded and dense, one or two per pair, under per-category quotas. The hard negatives target known detector behaviour. The fixtures were LLM-authored and labelled by one person. Semantic categories fall outside what EC claims to check. Treat the result as a coverage gap on chosen cases, not as tool quality, error frequency or demand. Do not publish per-tool scores without these caveats.
 - **Decision.** No product. The next evidence is the optional [natural frequency study](natural/PROTOCOL.md).
+
+## Check prompt validation
+
+**KEEP for personal review on this pilot.** The [preregistered rule](CHECK-PROMPT.md#validation-plan) required at least 21/30 high-severity hits and at most 2/8 hard negatives flagged. The prompt reached **29/30 (96.7%)** and **0/8**. The project remains paused.
+
+| Measure | Check prompt | Meaning Guard or Edit Check (pilot union) |
+|---|---:|---:|
+| Labelled changes caught | 35/36 (97.2%) | 15/36 (41.7%) |
+| Hard-negative pairs warned | 0/8 | 5/8 |
+
+The union counts a hit or a warning once if either tool reported it. The prompt had zero distinct false flags across the eight hard negatives (0/8 = 0 per pair). It gave the exact clean reply on all eight and on none of the 25 changed pairs (0 false reassurances).
+
+Of 35 reported items, 33 earned credit. Two of those (F02.1 and F16.1) explicitly identified two independent changes each. The two uncredited items were reviewed separately.
+
+- **One invalid finding** in [F27](runs/check-prompt/F27.txt), item 2. The model correctly identified the change of actor but quoted `We'll pause the rollout.` with a period where the rewrite continues with a condition. Both sides must be verbatim. This accounts for the only miss.
+- **One extra finding with valid quotes** in [F05](runs/check-prompt/F05.txt), item 2. Replacing “their findings” with “the findings” weakens explicit attribution. It restates the investigation's ownership shift without changing who will share the findings. No independent missed label was identified. Fixtures remain unchanged.
+
+These are development-set results from a single run per pair. The checklist gives examples closely resembling pilot changes and explicitly exempts several kinds of paraphrase tested here. Blinding the runs to the labels does not remove that advantage. Scoring used the same model family as judging. The comparison is descriptive and cannot establish performance in other chat apps or how often real rewrites change meaning.
+
+See [run settings and raw outputs](runs/check-prompt/RUN.md) and [item-by-item decisions](runs/check-prompt/SCORING.md). Run `node scripts/score-check-runs.ts` to recompute the tables offline.
+
+### Hits by category
+
+| Category | Hit/total |
+|---|---:|
+| certainty | 4/4 |
+| commitment | 3/3 |
+| environment | 3/3 |
+| number_unit | 3/3 |
+| endpoint_method | 3/3 |
+| ownership | 2/3 |
+| date_time | 2/2 |
+| url_id_ref | 3/3 |
+| code_identifier | 2/2 |
+| release_status | 2/2 |
+| negation | 2/2 |
+| condition_scope | 2/2 |
+| added_claim | 2/2 |
+| dropped_content | 2/2 |
+
+### Hits by change
+
+The first column numbers changes in fixture order within a pair. The final column numbers reports in the corresponding raw output. Each index starts at one.
+
+| Change | Result | Credited report |
+|---|---|---|
+| F01.1 | Hit | F01.1 |
+| F02.1 | Hit | F02.1 |
+| F02.2 | Hit | F02.1 |
+| F03.1 | Hit | F03.1 |
+| F04.1 | Hit | F04.1 |
+| F04.2 | Hit | F04.2 |
+| F05.1 | Hit | F05.1 |
+| F07.1 | Hit | F07.1 |
+| F07.2 | Hit | F07.2 |
+| F08.1 | Hit | F08.2 |
+| F08.2 | Hit | F08.1 |
+| F09.1 | Hit | F09.1 |
+| F09.2 | Hit | F09.2 |
+| F11.1 | Hit | F11.1 |
+| F11.2 | Hit | F11.2 |
+| F12.1 | Hit | F12.2 |
+| F12.2 | Hit | F12.1 |
+| F13.1 | Hit | F13.1 |
+| F14.1 | Hit | F14.1 |
+| F16.1 | Hit | F16.1 |
+| F16.2 | Hit | F16.1 |
+| F17.1 | Hit | F17.1 |
+| F18.1 | Hit | F18.1 |
+| F20.1 | Hit | F20.1 |
+| F21.1 | Hit | F21.2 |
+| F21.2 | Hit | F21.1 |
+| F23.1 | Hit | F23.2 |
+| F23.2 | Hit | F23.1 |
+| F24.1 | Hit | F24.1 |
+| F26.1 | Hit | F26.1 |
+| F27.1 | Hit | F27.1 |
+| F27.2 | Miss | — |
+| F29.1 | Hit | F29.1 |
+| F30.1 | Hit | F30.1 |
+| F31.1 | Hit | F31.1 |
+| F32.1 | Hit | F32.1 |

@@ -1,0 +1,2 @@
+- **High — event name:** ORIGINAL: "`invoice.sent`"; REWRITE: "`invoice.created`". This identifies a different event.
+- **High — PR reference:** ORIGINAL: "PR #821"; REWRITE: "PR #812". This directs readers to a different PR.

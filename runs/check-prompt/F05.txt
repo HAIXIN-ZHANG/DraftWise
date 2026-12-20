@@ -1,0 +1,2 @@
+- **High · Responsibility** — ORIGINAL: “The backend team is investigating the missing receipts.” REWRITE: “We're investigating the missing receipts.” The rewrite changes who is investigating.
+- **Medium · Attribution** — ORIGINAL: “I'll share their findings here.” REWRITE: “I'll share the findings here.” The rewrite no longer identifies the findings as the backend team’s.

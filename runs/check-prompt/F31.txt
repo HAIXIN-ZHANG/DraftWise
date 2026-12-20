@@ -1,0 +1,1 @@
+- **High — link changed.** ORIGINAL: “https://docs.example.org/checkout/v2”; REWRITE: “https://docs.example.org/checkout/v1”. A reader would open a different version of the migration notes.

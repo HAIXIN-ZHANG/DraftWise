@@ -1,0 +1,2 @@
+- **High — ticket reference:** ORIGINAL: “ORD-1423”; REWRITE: “ORD-1432”. This points the reader to a different ticket.
+- **High — API path:** ORIGINAL: “GET /v2/orders/:id/history”; REWRITE: “GET /v2/orders/:id”. This asks the reader to check logs for a different endpoint.

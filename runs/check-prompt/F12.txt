@@ -1,0 +1,2 @@
+- **High — deployment status and timing:** ORIGINAL: “is queued for the afternoon deployment”; REWRITE: “was deployed to QA this afternoon.” A planned deployment became a completed one.
+- **High — environment:** ORIGINAL: “staging”; REWRITE: “QA”. A reader could check or use the wrong environment.

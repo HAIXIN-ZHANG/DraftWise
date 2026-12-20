@@ -1,0 +1,1 @@
+- **Medium — certainty:** ORIGINAL: “A slow index scan could explain the lag in the archive view.” REWRITE: “A slow index scan is the likely cause of the lag in the archive view.” The rewrite raises a possible explanation to the likely cause.
