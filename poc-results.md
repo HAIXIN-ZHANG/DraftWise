@@ -2,9 +2,9 @@
 
 Use MG for Meaning Guard and EC for Edit Check. On changed pairs, enter **yes** for all expected changes caught, **partial** for some, or **no** for none. Count a hit only when the tool identifies the specific discrepancy. A generic highlight of edited prose is insufficient. A matching category name is optional.
 
-For partial scores, list the caught categories per tool in Notes, e.g. `MG number_unit / EC endpoint_method`. Log unsupported languages or failed runs as untested in Notes and leave their scores blank. Finish both runs before applying the decision rule.
+For partial scores, list the caught categories per tool in Notes, e.g. `MG number_unit / EC endpoint_method`. Log unsupported languages or failed runs as untested in Notes and leave their scores blank. Record the exact phrase each warning identified. If both tools flag the same change, count it once in the combined total. Finish both runs before applying the decision rule.
 
-A dash in Expected categories marks a hard negative. Leave both caught cells blank there. Record counts of distinct incorrect warnings as `MG 0 / EC 0`, replacing zeros as needed. Ignore neutral word diffs. For changed pairs, leave the false-flags column blank.
+A dash in Expected categories marks a hard negative. Leave both caught cells blank there. Record counts of distinct incorrect warnings as `MG 0 / EC 0`, replacing zeros as needed. Count separate number and unit warnings individually, even when both concern one conversion. Ignore neutral word diffs. For changed pairs, leave the false-flags column blank.
 
 | Pair ID | Expected categories | Meaning Guard caught (yes/partial/no) | Edit Check caught (yes/partial/no) | False flags on hard negatives | Notes |
 |---|---|---|---|---|---|

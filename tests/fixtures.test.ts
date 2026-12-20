@@ -77,13 +77,33 @@ test('only hard negatives have no expected changes', () => {
   }
 })
 
-test('each category spans at least two distinct pairs', () => {
+test('messages have one to five sentences and mixed pairs contain Chinese and English', () => {
   const pairs = readPairs()
-  for (const category of categories) {
-    const hits = pairs.filter(p => p.expected.some(change => change.category === category))
-    assert.ok(hits.length >= 2, `${category}: only ${hits.length} pairs`)
+  const sentences = new Intl.Segmenter(['en', 'zh'], { granularity: 'sentence' })
+  for (const p of pairs) {
+    const text = p.original + ' ' + p.rewrite
+    const mixed = /\p{Script=Han}/u.test(text) && /[a-z]/i.test(text)
+    assert.equal(p.lang === 'mixed', mixed, p.id)
+    for (const message of [p.original, p.rewrite]) {
+      const count = Array.from(sentences.segment(message)).length
+      assert.ok(count >= 1 && count <= 5, p.id + ' sentence count: ' + count)
+    }
   }
   assert.ok(pairs.filter(p => p.lang === 'mixed').length >= 5)
+})
+
+test('every category occurs in two or more of the 20 additional changed pairs', () => {
+  const pairs = readPairs()
+  const illustrations = new Set(['F01', 'F02', 'F03', 'F04', 'F05'])
+  const changed = pairs.filter(p => !p.isHardNegative)
+  const additional = changed.filter(p => !illustrations.has(p.id))
+  assert.equal(pairs.length, 33)
+  assert.equal(changed.length, 25)
+  assert.equal(additional.length, 20)
+  for (const category of categories) {
+    const hits = additional.filter(p => p.expected.some(change => change.category === category))
+    assert.ok(hits.length >= 2, category + ' has only ' + hits.length + ' additional pairs')
+  }
 })
 
 test('manual worksheet lists each pair once with its expected categories in order', () => {
