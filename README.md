@@ -1,5 +1,9 @@
 # Rewrite fidelity in engineering messages
 
+[![Pilot checks](https://github.com/HAIXIN-ZHANG/rewrite-fidelity-eval/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/HAIXIN-ZHANG/rewrite-fidelity-eval/actions/workflows/checks.yml)
+
+[Try the prompt](CHECK-PROMPT.md) · [See the results](poc-results.md#check-prompt-validation) · [Reproduce the scores](#reproduce-the-results)
+
 Can a reviewer spot when a polished engineering message changes what the reader should do?
 
 This study compares iTextwise Meaning Guard, ThinkHard Edit Check and a
@@ -7,7 +11,7 @@ This study compares iTextwise Meaning Guard, ThinkHard Edit Check and a
 It measures how often each approach catches deliberately introduced changes.
 The frequency of mistakes in everyday AI rewrites remains unknown.
 
-**Pilot complete · 20 December 2026 · Research paused**
+**Pilot complete · 20 December 2026**
 
 ## Example
 
@@ -48,7 +52,7 @@ under [alternative scoring decisions](poc-results.md#independent-second-scoring)
 2. **Web tools.** Each tool received only the original and rewrite. A second reviewer
    independently scored the recorded alerts against the same labels. The table
    uses the first scoring pass. Both reviewers agreed on the combined total.
-3. **Prompt.** After committing the scoring rules, we ran one fresh Codex session
+3. **Prompt.** After [committing the scoring rules](https://github.com/HAIXIN-ZHANG/rewrite-fidelity-eval/commit/e8ee62631a09cab94931a2bd6f41815aa79a440d), we ran one fresh Codex session
    per pair with `gpt-6-sol` at medium reasoning effort. Each session saw the
    checklist and the two messages. Scoring combined automated quote checks with
    a separate review of whether the reason identified the same change.
@@ -79,6 +83,9 @@ The tests check the dataset, worksheet, reported figures and offline metrics.
 The scorer replays the saved decisions against the recorded replies and prints
 the totals, category counts and individual hits. Neither command calls a model
 or submits messages to the web tools.
+
+The [GitHub Actions workflow](.github/workflows/checks.yml) runs both commands on
+pushes to main and pull requests. It only uses the checked-in study data.
 
 ## Research materials
 

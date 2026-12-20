@@ -15,6 +15,9 @@ months after the pilot, close the follow-up without further work.
 
 ## Natural frequency study
 
+Keep personal study data in a separate private copy. The empty data files in
+this public repository are tracked by Git. Do not commit private messages.
+
 The [protocol](natural/PROTOCOL.md) and [checklist](natural/CHECKLIST.md)
 describe a separate, optional study with author-written originals and manually
 collected rewrites. Do not substitute pilot cases, field-log entries or
