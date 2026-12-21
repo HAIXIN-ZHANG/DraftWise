@@ -14,7 +14,8 @@ let revision = 0;
 function reset() {
   revision++;
   list.replaceChildren();
-  summary.textContent = "Compare to see literal differences.";
+  if (summary.textContent !== "Compare to see literal differences.")
+    summary.textContent = "Compare to see literal differences.";
   status.textContent = "";
   warn.textContent =
     /<<<|>>>/.test(a.value) || /<<<|>>>/.test(b.value)
@@ -47,6 +48,7 @@ function run() {
     const kind = item.reason.split(" ").slice(0, -1).join(" ");
     const change = part("div", "");
     const arrow = part("span", "→");
+    arrow.setAttribute("role", "img");
     arrow.setAttribute("aria-label", "changed to");
     change.append(part("code", item.original || "Absent"), arrow, part("code", item.rewrite || "Absent"));
     row.append(part("span", kind), change);

@@ -146,7 +146,8 @@ textarea {
   border-radius: 4px;
 }
 textarea::placeholder {
-  color: #65758c;
+  color: var(--grey);
+  opacity: 1;
 }
 .actions {
   border-top: 1px solid var(--line);
@@ -423,8 +424,8 @@ strong {
     font-size: 14px;
     gap: 6px;
   }
-  #copy {
-    grid-row: 2;
+  #compare {
+    grid-row: 1;
     grid-column: 1/-1;
   }
   .privacy {

@@ -14,7 +14,7 @@ const output = new URL("dist/", base);
 const write = (name: string, value: string) => writeFileSync(new URL(name, output), value);
 const cases = [
   ["F02", "Commitment", "The investigation became a promise to resolve the issue."],
-  ["F04", "Timeout & method", "Two literal changes. This is the example above."],
+  ["F04", "Timeout & method", "The default example changes both the timeout and the HTTP method."],
   ["F20", "Missing context", "The timestamp delay was omitted."],
   ["F23", "Environment", "Check both the target environment and the HTTP method."],
   [

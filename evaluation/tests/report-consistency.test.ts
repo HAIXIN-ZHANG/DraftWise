@@ -129,7 +129,7 @@ test('homepage, prompt and site match the same denominators and decisions', () =
   assert.deepEqual(page.match(/\d+\/\d+/g), [...browser, ...results, tools[0]])
   const n = read('fixtures/poc-pairs.jsonl').trim().split('\n').length
   for (const doc of [home,page]) assert.ok(doc.includes(`${n} fictional pairs contain ${web.total} deliberate changes`))
-  for (const doc of [home,page,readme,validation]) {
+  for (const doc of [home,page,readme,validation,instructions]) {
     for (const id of ['F02','F05','F16','F21']) assert.ok(doc.includes(id))
     assert.ok(doc.includes('all eight legitimate pairs'))
   }
