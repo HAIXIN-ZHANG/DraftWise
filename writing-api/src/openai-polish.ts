@@ -48,9 +48,11 @@ export async function polishWithFallback(
   // Fallbacks are for transient/provider issues, not for validation errors.
   for (const [index, model] of models.entries()) {
     const attemptStartedAt = Date.now();
-    const remaining = Math.floor(deadline - performance.now());
-    const timeoutError = () => Object.assign(new Error("Rewrite deadline reached."), { code: "timeout" });
-    if (remaining <= 0) throw timeoutError();
+    const attemptStart = performance.now();
+    const limit = Math.min(openaiTimeoutMs, Math.floor(deadline - attemptStart));
+    const expired = () => performance.now() >= attemptStart + limit;
+    const timeoutError = () => Object.assign(new Error("Rewrite attempt timed out."), { code: "timeout" });
+    if (limit <= 0) throw timeoutError();
 
     try {
       const response = await openai.responses.create(
@@ -64,13 +66,13 @@ export async function polishWithFallback(
           store: false,
         },
         {
-          timeout: Math.min(openaiTimeoutMs, remaining),
-          signal: AbortSignal.timeout(remaining),
+          timeout: limit,
+          signal: AbortSignal.timeout(limit),
           maxRetries: 0,
         },
       );
 
-      if (performance.now() >= deadline) throw timeoutError();
+      if (expired()) throw timeoutError();
       // The SDK's output_text can also include partial or intermediate text.
       if (response.status !== "completed" || response.error) {
         throw new Error("OpenAI did not complete the rewrite.");
@@ -112,7 +114,9 @@ export async function polishWithFallback(
         fallbackUsed: index > 0,
         attemptCount: index + 1,
       };
-    } catch (error) {
+    } catch (cause) {
+      // The SDK may finish reading a response after its request timer expires.
+      const error = expired() ? timeoutError() : cause;
       lastError = error;
       const safeError = sanitizeError(error);
       const willFallback = allowFallback && index < models.length - 1 && shouldFallback(safeError);

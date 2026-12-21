@@ -152,3 +152,14 @@ test("preserves charset error", async () => {
   expect(response.status).toBe(415);
   expect(response.body.error.code).toBe("unsupported_charset");
 });
+
+test("invalid tokens of either length do not spend the 20-request allowance", async () => {
+  process.env.API_TOKEN = "guard-token";
+  const attempt = (token: string) => request(app).post("/polish").set("X-API-Token", token).send({ text: "" });
+  for (const token of ["other-token", "short"]) expect((await attempt(token)).status).toBe(401);
+  for (let i = 0; i < 20; ++i) expect((await attempt("guard-token")).status).toBe(400);
+  const limited = await attempt("guard-token");
+  expect(limited.status).toBe(429);
+  expect(Number(limited.headers["retry-after"])).toBeGreaterThan(0);
+  expect(limited.body).toMatchObject({ error: { code: "rate_limited" } });
+});

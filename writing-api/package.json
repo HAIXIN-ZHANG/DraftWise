@@ -1,7 +1,7 @@
 {
   "name": "@draftwise/writing-api",
   "version": "0.2.0",
-  "description": "TypeScript API for rewriting messages from Apple Shortcuts.",
+  "description": "Optional TypeScript writing API for DraftWise rewrite experiments.",
   "private": true,
   "repository": {
     "type": "git",

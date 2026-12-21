@@ -128,3 +128,22 @@ test("drift experiments disable fallback and return provider token counts", asyn
   const ok = fixture({ body: { ...completed("gpt-6.1-terra"), usage } });
   expect((await polishWithFallback(ok.client, params, { allowFallback: false })).usage).toEqual(usage);
 });
+
+test("a late first response cannot consume the second attempt's time budget", async () => {
+  jest.useFakeTimers();
+  try {
+    const client = {
+      responses: {
+        create: async () => {
+          jest.advanceTimersByTime(20001);
+          return completed("gpt-6.1-terra");
+        },
+      },
+    };
+    await expect(polishWithFallback(client as never, params, { allowFallback: false })).rejects.toMatchObject({
+      code: "timeout",
+    });
+  } finally {
+    jest.useRealTimers();
+  }
+});
