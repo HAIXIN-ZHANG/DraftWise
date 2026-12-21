@@ -43,3 +43,17 @@ test("mixed script, reserved literals and punctuation", () => {
 });
 test("semantic drift is outside the literal check", () =>
   assert.deepEqual(compare("We might review.", "They will approve."), []));
+
+test("time and storage equivalents retain case-sensitive bit vs byte distinctions", () => {
+  assert.deepEqual(compare("1 millisecond, 1 TiB", "1ms, 1024 GiB"), []);
+  assert.equal(compare("8 Mb", "8 MB").length, 1);
+  assert.deepEqual(compare("8 Mb", "1 MB"), []);
+});
+test("ISO timestamps are a single time finding with the exact offset", () => {
+  const a = "2026-09-16T08:00:00+08:00",
+    b = "2026-09-16T08:00:00Z";
+  assert.deepEqual(
+    compare("Due " + a, "Due " + b).map((f) => [f.category, f.original, f.rewrite]),
+    [["date_time", a, b]],
+  );
+});

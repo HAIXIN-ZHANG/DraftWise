@@ -23,7 +23,7 @@ const environments: Record<string, string> = {
 };
 const units: Record<string, [string, number]> = {
   ms: ["ms", 1],
-  milliseconds: ["ms", 1],
+  millisecond: ["ms", 1],
   毫秒: ["ms", 1],
   s: ["ms", 1000],
   sec: ["ms", 1000],
@@ -43,6 +43,8 @@ const units: Record<string, [string, number]> = {
   kb: ["bytes", 1000],
   mb: ["bytes", 1000000],
   gb: ["bytes", 1000000000],
+  tib: ["bytes", 1099511627776],
+  tb: ["bytes", 1000000000000],
   rows: ["rows", 1],
   row: ["rows", 1],
   行: ["rows", 1],
@@ -52,13 +54,13 @@ function numeric(raw: string) {
   const unit = lower(suffix);
   const [kind, factor] = units[unit] ?? units[unit.replace(/s$/, "")] ?? [unit, 1];
   // Compare exact decimal quantities without rounding large IDs through a float.
-  const digits = BigInt(integer + decimal) * BigInt(factor);
+  const bitsPerUnit = kind === "bytes" && !suffix.endsWith("b") ? 8 : 1;
+  const digits = BigInt(integer + decimal) * BigInt(factor) * BigInt(bitsPerUnit);
   if (digits === 0n) return kind + ":0";
-  const scaled = digits.toString().padStart(decimal.length + 1, "0");
-  const trim = Math.min(decimal.length, scaled.match(/0*$/)![0].length);
-  return (
-    kind + ":" + digits.toString().slice(0, digits.toString().length - trim) + "/" + (decimal.length - trim)
-  );
+  const scaled = digits.toString();
+  let trim = 0;
+  while (trim < decimal.length && scaled[scaled.length - trim - 1] === "0") trim++;
+  return kind + ":" + scaled.slice(0, scaled.length - trim) + "/" + (decimal.length - trim);
 }
 const rules: Rule[] = [
   {
@@ -90,6 +92,12 @@ const rules: Rule[] = [
     pattern:
       /\b(?:prod(?:uction)?|stag(?:e|ing)|dev(?:elopment)?|qa|test|uat|sandbox|local)\b|(?:预发布|生产|测试|开发)环境/i,
     key: (s) => environments[lower(s)] ?? lower(s),
+  },
+  {
+    category: "date_time",
+    name: "Timestamp",
+    pattern: /\b\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)?\b/i,
+    key: lower,
   },
   {
     category: "date_time",
