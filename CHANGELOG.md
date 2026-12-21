@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased · DraftWise v1
+## 1.0.0 · DraftWise
 
 - Added local literal comparison, saved pilot replies, review-prompt copying and a manual Pages workflow.
 - Added a Mac Shortcut recipe and a separate preregistered drift experiment. Neither has live results.
