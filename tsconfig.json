@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node"],
+    "typeRoots": ["./writing-api/node_modules/@types"],
+    "skipLibCheck": true
+  },
+  "include": ["core/**/*.ts", "site/**/*.ts", "evaluation/**/*.ts", "natural/**/*.ts"]
+}

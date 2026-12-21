@@ -17,7 +17,7 @@ export function overlaps(quote: string, span: string) {
   const [shorter, longer] = quote.length <= span.length ? [quote, span] : [span, quote]
   const chars = Array.from(shorter)
   if (chars.length <= 3) {
-    const tokens = longer.match(/[\p{L}\p{N}_]+/gu) ?? []
+    const tokens: string[] = longer.match(/[\p{L}\p{N}_]+/gu) ?? []
     return tokens.includes(shorter) || shorter === longer
   }
   return chars.some((_, i) => i >= 2 && longer.includes(chars.slice(i - 2, i + 1).join('')))

@@ -1,3 +1,4 @@
+import { pilot } from "../../core/pilot.ts"
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -111,4 +112,25 @@ test('prompt recommendation and every category and change row match the saved ru
   const rows = validation.split('### Hits by category')[1].split('\n')
     .filter(line => line.startsWith('| ') && !/^\| (Category|Change) \|/.test(line))
   assert.deepEqual(rows, tables)
+})
+
+test('homepage, prompt and site match the same denominators and decisions', () => {
+  const home = read('../README.md')
+  const page = read('../site/index.html').split('id="study"')[1].split('</section>')[0]
+  const instructions = read('../prompts/CHECK-PROMPT.md').split('```text')[0]
+  const literal = pilot()
+  const results = [`${prompt.hits}/${prompt.total}`, `${prompt.highHits}/${prompt.highTotal}`, `${prompt.flagged}/${prompt.hard}`]
+  const browser = [`${literal.caught}/${literal.total}`, `${literal.flags.length}/${literal.negatives}`]
+  const tools = [`${web.counts[2]}/${web.total}`, `${web.high[2]}/${web.highTotal}`, `${web.warned[2]}/${web.negatives}`]
+  checkRow(home, 'Browser literals', [browser[0] + ' in six supported categories', '—', browser[1]])
+  checkRow(home, 'Review prompt', results)
+  checkRow(home, 'Either web tool', tools)
+  assert.deepEqual(instructions.match(/\d+\/\d+/g), results)
+  assert.deepEqual(page.match(/\d+\/\d+/g), [...browser, ...results, tools[0]])
+  const n = read('fixtures/poc-pairs.jsonl').trim().split('\n').length
+  for (const doc of [home,page]) assert.ok(doc.includes(`${n} fictional pairs contain ${web.total} deliberate changes`))
+  for (const doc of [home,page,readme,validation]) {
+    for (const id of ['F02','F05','F16','F21']) assert.ok(doc.includes(id))
+    assert.ok(doc.includes('all eight legitimate pairs'))
+  }
 })

@@ -23,7 +23,10 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - name: Check fixtures, metrics and reported results
-        run: node --test evaluation/tests/*.test.ts natural/tests/*.test.ts
+        run: node --test core/*.test.ts site/*.test.ts evaluation/tests/*.test.ts evaluation/drift-v2/*.test.ts natural/tests/*.test.ts
+      - run: node site/build.ts
+      - run: node core/pilot.ts
+      - run: node evaluation/drift-v2/generate.ts
       - name: Recompute pilot scores from saved replies
         run: node evaluation/scripts/score-check-runs.ts
 
@@ -49,3 +52,6 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm run check
       - run: pnpm run build
+      - run: pnpm run test:startup
+      - name: Type-check browser code and both research trees
+        run: pnpm exec tsc -p ../tsconfig.json

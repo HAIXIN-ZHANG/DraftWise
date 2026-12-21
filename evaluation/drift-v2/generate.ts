@@ -21,7 +21,7 @@ export function mode(args: string[], key?: string) {
     "Use no flag, --freeze or --live",
   );
   if (args[0] === "--live") requireValue(key?.trim(), "--live requires OPENAI_API_KEY");
-  return args[0] ?? "dry";
+  return args.length ? args[0] : "dry";
 }
 function transient(e: unknown) {
   if (!e || typeof e !== "object") return false;
