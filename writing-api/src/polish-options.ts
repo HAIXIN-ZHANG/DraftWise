@@ -8,10 +8,9 @@ export const qualityToModel = {
 } as const;
 
 export const maxTextCharacters = 8_000;
-export const maxEmbeddedNoteCharacters = 1_000;
-export const openaiTimeoutMs = 8_000;
-export const polishCacheTtlMs = 60_000;
-export const maxPolishCacheEntries = 300;
+export const maxNoteCharacters = 1_000;
+export const openaiTimeoutMs = 20_000;
+export const overallTimeoutMs = 30_000;
 
 export type PolishStyle = (typeof supportedStyles)[number];
 export type PolishQuality = keyof typeof qualityToModel;
@@ -20,8 +19,8 @@ export type PolishModel = (typeof qualityToModel)[PolishQuality];
 export const reasoningByModel = {
   [qualityToModel.cheap]: "none",
   [qualityToModel.balanced]: "none",
-  [qualityToModel.quality]: "low",
-} as const satisfies Record<PolishModel, "none" | "low">;
+  [qualityToModel.quality]: "medium",
+} as const satisfies Record<PolishModel, "none" | "medium">;
 
 export function isSupportedQuality(value: unknown): value is PolishQuality {
   return typeof value === "string" && Object.hasOwn(qualityToModel, value);

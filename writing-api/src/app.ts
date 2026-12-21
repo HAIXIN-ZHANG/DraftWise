@@ -1,5 +1,3 @@
-import "dotenv/config";
-
 import express, { type NextFunction, type Request, type Response } from "express";
 import { randomBytes } from "node:crypto";
 import OpenAI from "openai";
@@ -7,7 +5,7 @@ import { apiError, sendApiError } from "./api-error.js";
 import { requireToken } from "./auth.js";
 import { getMissingRuntimeConfig, getOpenAIApiKey } from "./config.js";
 import { openAIErrorToApiError, polishWithFallback } from "./openai-polish.js";
-import { buildPolishCacheKey, getOrCreateCachedPolish } from "./polish-cache.js";
+
 import { parsePolishRequest } from "./polish-request.js";
 import { rateLimitPolish } from "./rate-limit.js";
 
@@ -60,14 +58,7 @@ app.post("/polish", requireToken, rateLimitPolish, async (req, res) => {
   }
 
   try {
-    const cacheKey = buildPolishCacheKey(parsed.value);
-    const cached = await getOrCreateCachedPolish(cacheKey, () =>
-      polishWithFallback(getOpenAIClient(openAIApiKey), {
-        ...parsed.value,
-        requestId,
-      }),
-    );
-    const result = cached.value;
+    const result = await polishWithFallback(getOpenAIClient(openAIApiKey), { ...parsed.value, requestId });
 
     res.json({
       text: result.text,
@@ -79,8 +70,6 @@ app.post("/polish", requireToken, rateLimitPolish, async (req, res) => {
         durationMs: Date.now() - startedAt,
         fallbackUsed: result.fallbackUsed,
         attemptCount: result.attemptCount,
-        cacheHit: cached.cacheHit,
-        inFlightHit: cached.inFlightHit,
         hasNote: Boolean(parsed.value.note),
         inputChars: parsed.value.text.length,
         outputChars: result.text.length,
@@ -99,11 +88,25 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     return;
   }
 
-  if (err instanceof SyntaxError) {
-    sendApiError(res, 400, apiError("invalid_json", "Invalid JSON body."));
+  if (
+    err &&
+    typeof err === "object" &&
+    "status" in err &&
+    typeof err.status === "number" &&
+    Number.isInteger(err.status) &&
+    err.status >= 400 &&
+    err.status < 500
+  ) {
+    const type = "type" in err ? err.type : undefined;
+    const failure =
+      type === "charset.unsupported"
+        ? apiError("unsupported_charset", "Use UTF-8 for JSON.")
+        : type === "entity.parse.failed"
+          ? apiError("invalid_json", "Invalid JSON body.")
+          : apiError("invalid_body", "Cannot parse this request body.");
+    sendApiError(res, err.status, failure);
     return;
   }
-
   sendApiError(res, 500, apiError("unexpected_error", "Unexpected server error."));
 });
 

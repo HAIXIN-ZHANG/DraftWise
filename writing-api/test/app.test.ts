@@ -1,7 +1,6 @@
 import request from "supertest";
 import { app } from "../src/app";
 import * as openaiPolish from "../src/openai-polish";
-import { clearPolishCache } from "../src/polish-cache";
 
 const originalEnv = { ...process.env };
 
@@ -15,7 +14,7 @@ beforeEach(() => {
     API_TOKEN: "test-token",
     OPENAI_API_KEY: "test-openai-key",
   };
-  clearPolishCache();
+
   jest.restoreAllMocks();
 });
 
@@ -88,8 +87,7 @@ test("polish returns text, request ID, and response metadata", async () => {
       style: string;
       quality: string;
       model: string;
-      cacheHit: boolean;
-      inFlightHit: boolean;
+
       inputChars: number;
       outputChars: number;
     };
@@ -102,8 +100,7 @@ test("polish returns text, request ID, and response metadata", async () => {
   expect(body.meta.style).toBe("professional");
   expect(body.meta.quality).toBe("balanced");
   expect(body.meta.model).toBe("gpt-6.1-terra");
-  expect(body.meta.cacheHit).toBe(false);
-  expect(body.meta.inFlightHit).toBe(false);
+
   expect(body.meta.inputChars).toBe(50);
   expect(body.meta.outputChars).toBe(body.text.length);
   expect(polishSpy).toHaveBeenCalledTimes(1);
@@ -126,4 +123,32 @@ test.each([
   expect(result.headers["x-request-id"]).toMatch(/^[A-Za-z0-9_-]{21}$/);
   expect(result.body).toMatchObject({ error: { code }, requestId: result.headers["x-request-id"] });
   expect(polish).not.toHaveBeenCalled();
+});
+
+test("after fallback a retry reaches the recovered model", async () => {
+  const spy = jest
+    .spyOn(openaiPolish, "polishWithFallback")
+    .mockResolvedValueOnce({ text: "fallback", model: "backup", fallbackUsed: true, attemptCount: 2 })
+    .mockResolvedValueOnce({ text: "new", model: "primary", fallbackUsed: false, attemptCount: 1 });
+  const post = () => request(app).post("/polish").set("X-API-Token", "test-token").send({ text: "staging release" });
+  expect((await post()).body.text).toBe("fallback");
+  const next = await post();
+  expect(next.body.text).toBe("new");
+  expect(spy).toHaveBeenCalledTimes(2);
+  expect(next.body.meta).not.toHaveProperty("cacheHit");
+  expect(next.body.meta).not.toHaveProperty("inFlightHit");
+});
+test("concurrent drafts run independently", async () => {
+  const spy = jest.spyOn(openaiPolish, "polishWithFallback").mockImplementation(async () => {
+    await new Promise((r) => setTimeout(r, 30));
+    return { text: "new", model: "model", fallbackUsed: false, attemptCount: 1 };
+  });
+  const post = () => request(app).post("/polish").set("X-API-Token", "test-token").send({ text: "concurrent" });
+  await Promise.all([post(), post()]);
+  expect(spy).toHaveBeenCalledTimes(2);
+});
+test("preserves charset error", async () => {
+  const response = await request(app).post("/polish").set("Content-Type", "application/json; charset=gbk").send("{}");
+  expect(response.status).toBe(415);
+  expect(response.body.error.code).toBe("unsupported_charset");
 });

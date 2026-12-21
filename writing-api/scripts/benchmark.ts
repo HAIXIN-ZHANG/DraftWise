@@ -26,7 +26,7 @@ for (const quality of qualities) {
         headers: { "Content-Type": "application/json", "X-API-Token": token },
         body: JSON.stringify({ text, style, quality }),
         redirect: "error",
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(35_000),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = (await response.json()) as { meta?: unknown };

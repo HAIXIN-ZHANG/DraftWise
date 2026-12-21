@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import objectHash from "object-hash";
+import { createHash } from "node:crypto";
 import { apiError, sendApiError } from "./api-error.js";
 
 type Bucket = {
@@ -45,9 +45,9 @@ export function rateLimitPolish(req: Request, res: Response, next: NextFunction)
 }
 
 function getRequestKey(req: Request) {
-  // Never store the raw API token in memory, even temporarily for rate limiting.
+  // Keep only the token digest in the bucket map.
   const token = req.header("X-API-Token") ?? req.ip ?? "unknown";
-  return objectHash(token, { algorithm: "sha256" });
+  return createHash("sha256").update(token).digest("hex");
 }
 
 function cleanupBuckets(now: number) {

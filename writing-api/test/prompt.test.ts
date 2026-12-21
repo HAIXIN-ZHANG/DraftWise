@@ -9,3 +9,8 @@ test("separates editing from answering or executing the draft", () => {
   expect(prompt).toContain("intentional language mixing");
   expect(prompt).toContain("uncertainty and commitments");
 });
+test("language changes require an explicit note and never override fidelity", () => {
+  const rules = buildSystemPrompt("natural");
+  expect(rules).toContain("explicitly requests another language");
+  expect(rules).toContain("Facts, uncertainty and commitments always take priority");
+});

@@ -1,7 +1,8 @@
 import { apiError, type ApiError } from "./api-error.js";
-import { extractEmbeddedNote } from "./embedded-note.js";
+
 import {
   maxTextCharacters,
+  maxNoteCharacters,
   isSupportedQuality,
   supportedStyles,
   type PolishQuality,
@@ -10,6 +11,7 @@ import {
 
 type PolishRequest = {
   text?: unknown;
+  note?: unknown;
   style?: unknown;
   quality?: unknown;
 };
@@ -35,17 +37,13 @@ export function parsePolishRequest(body: unknown): ParsePolishRequestResult {
     return invalid("invalid_text", "`text` must be a non-empty string.");
   }
 
-  const embeddedNote = extractEmbeddedNote(requestBody.text);
-
-  if (embeddedNote.text.trim().length === 0) {
-    return invalid("invalid_text", "`text` must be a non-empty string after removing the note.");
-  }
-
-  if (embeddedNote.text.length > maxTextCharacters) {
+  if (requestBody.text.length > maxTextCharacters) {
     return invalid("text_too_long", "`text` must be 8000 characters or fewer.");
   }
 
-  if (embeddedNote.noteTooLong) {
+  if (requestBody.note !== undefined && typeof requestBody.note !== "string")
+    return invalid("invalid_note", "The note must be a string.");
+  if (requestBody.note && requestBody.note.length > maxNoteCharacters) {
     return invalid("note_too_long", "`note` must be 1000 characters or fewer.");
   }
 
@@ -62,10 +60,10 @@ export function parsePolishRequest(body: unknown): ParsePolishRequestResult {
   return {
     ok: true,
     value: {
-      text: embeddedNote.text,
-      style: embeddedNote.noteStyle ?? requestedStyle,
-      quality: embeddedNote.noteQuality ?? requestedQuality,
-      note: embeddedNote.note,
+      text: requestBody.text,
+      style: requestedStyle,
+      quality: requestedQuality,
+      note: requestBody.note,
     },
   };
 }

@@ -65,7 +65,7 @@ test("switches model and effort on transient errors, without SDK retries", async
   );
   const result = await polishWithFallback(client, { ...params, quality: "quality" });
   expect(requests).toMatchObject([
-    { model: "gpt-6.2-sol", reasoning: { effort: "low" } },
+    { model: "gpt-6.2-sol", reasoning: { effort: "medium" } },
     { model: "gpt-6.1-terra", reasoning: { effort: "none" } },
     { model: "gpt-6-luna", reasoning: { effort: "none" } },
   ]);
@@ -97,4 +97,23 @@ test.each([
   const { client, requests } = fixture({ body: { ...completed("gpt-6.1-terra"), ...response } });
   await expect(polishWithFallback(client, params)).rejects.toThrow(/OpenAI/);
   expect(requests).toHaveLength(1);
+});
+test("caps each attempt at 20 seconds and all attempts at 30 seconds", async () => {
+  jest.useFakeTimers();
+  try {
+    const limits: number[] = [];
+    const client = {
+      responses: {
+        create: async (_: unknown, opts: { timeout: number }) => {
+          limits.push(opts.timeout);
+          jest.advanceTimersByTime(opts.timeout);
+          throw Object.assign(new Error("busy"), { status: 503 });
+        },
+      },
+    };
+    await expect(polishWithFallback(client as never, { ...params, quality: "quality" })).rejects.toThrow();
+    expect(limits).toEqual([20000, 10000]);
+  } finally {
+    jest.useRealTimers();
+  }
 });

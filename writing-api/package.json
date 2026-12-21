@@ -1,6 +1,6 @@
 {
   "name": "@draftwise/writing-api",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "TypeScript API for rewriting messages from Apple Shortcuts.",
   "private": true,
   "repository": {
@@ -34,18 +34,16 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "benchmark": "tsx scripts/benchmark.ts"
+    "benchmark": "tsx scripts/benchmark.ts",
+    "test:startup": "node --test test/server.test.mjs"
   },
   "engines": {
-    "node": ">=24",
+    "node": ">=24.2.0",
     "pnpm": ">=10"
   },
   "dependencies": {
-    "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "object-hash": "^3.0.0",
-    "openai": "^7.80.0",
-    "tsscmp": "^1.0.6"
+    "openai": "^7.80.0"
   },
   "devDependencies": {
     "@babel/core": "7.29.21",
@@ -55,9 +53,7 @@
     "@types/express": "^5.0.6",
     "@types/jest": "30.0.0",
     "@types/node": "^24.19.5",
-    "@types/object-hash": "^3.0.6",
     "@types/supertest": "7.2.1",
-    "@types/tsscmp": "^1.0.2",
     "babel-jest": "30.5.2",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -68,5 +64,6 @@
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0"
-  }
+  },
+  "packageManager": "pnpm@10.24.0"
 }

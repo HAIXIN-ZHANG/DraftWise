@@ -1,155 +1,40 @@
-import { maxEmbeddedNoteCharacters, maxTextCharacters } from "../src/polish-options";
 import { parsePolishRequest } from "../src/polish-request";
 
-test("parses a basic polish request", () => {
-  const result = parsePolishRequest({
-    text: "I check this issue and backend not return data yet",
-    style: "professional",
-    quality: "balanced",
-  });
-
-  if (!result.ok) {
-    throw new Error(result.error.message);
+test.each(["Note:", "NOTE:", "备注："])("preserves %s across lines and paragraphs", (prefix) => {
+  for (const text of [
+    prefix + " original",
+    "Ready.\n" + prefix + " staging only.\nPlease review...",
+    "Ready.\n\n" + prefix + " hold.\n\nNo approval.",
+    "Intro\n" + prefix + " last line",
+    "\n\n" + prefix + " only",
+  ]) {
+    expect(parsePolishRequest({ text })).toEqual({ ok: true, value: { text, style: "natural", quality: "balanced" } });
   }
-
-  expect(result.value.text).toBe("I check this issue and backend not return data yet");
-  expect(result.value.style).toBe("professional");
-  expect(result.value.quality).toBe("balanced");
-  expect(result.value.note).toBeUndefined();
 });
-
-test("extracts the final note and uses recognized style and quality", () => {
-  const result = parsePolishRequest({
-    text: "I check this issue and backend not return data yet\n\n备注：写给 PM，专业，高质量",
-    style: "natural",
-    quality: "balanced",
-  });
-
-  if (!result.ok) {
-    throw new Error(result.error.message);
-  }
-
-  expect(result.value.text).toBe("I check this issue and backend not return data yet");
-  expect(result.value.note).toBe("写给 PM，专业，高质量");
-  expect(result.value.style).toBe("professional");
-  expect(result.value.quality).toBe("quality");
+test.each(["不要用高质量模式", "不要太专业", "mention the fast path"])(
+  "keeps the supplied note separate: %s",
+  (note) => {
+    const input = { text: "Release\nNote: do not deploy.", note, style: "natural", quality: "balanced" };
+    expect(parsePolishRequest(input)).toEqual({ ok: true, value: input });
+  },
+);
+test("accepts exact limits with independent style and tier", () => {
+  const input = { text: "a".repeat(8000), note: "a".repeat(1000), style: "concise", quality: "cheap" };
+  expect(parsePolishRequest(input)).toEqual({ ok: true, value: input });
 });
-
-test("extracts a final note after a single newline", () => {
-  const result = parsePolishRequest({
-    text: "I check this issue and backend not return data yet\nnote: make it concise for Slack",
-    style: "natural",
-    quality: "balanced",
-  });
-
-  if (!result.ok) {
-    throw new Error(result.error.message);
-  }
-
-  expect(result.value.text).toBe("I check this issue and backend not return data yet");
-  expect(result.value.note).toBe("make it concise for Slack");
-  expect(result.value.style).toBe("concise");
-  expect(result.value.quality).toBe("balanced");
-});
-
-test("passes unrecognized note text through without overriding style or quality", () => {
-  const result = parsePolishRequest({
-    text: "Can you check this issue?\n\n备注：写给老板，不要太强硬，表达成我还在确认问题",
-    style: "natural",
-    quality: "balanced",
-  });
-
-  if (!result.ok) {
-    throw new Error(result.error.message);
-  }
-
-  expect(result.value.note).toBe("写给老板，不要太强硬，表达成我还在确认问题");
-  expect(result.value.style).toBe("natural");
-  expect(result.value.quality).toBe("balanced");
-});
-
-test("does not treat inline note text as an embedded note", () => {
-  const result = parsePolishRequest({
-    text: "备注：this should be polished as normal content",
-    style: "natural",
-    quality: "balanced",
-  });
-
-  if (!result.ok) {
-    throw new Error(result.error.message);
-  }
-
-  expect(result.value.text).toBe("备注：this should be polished as normal content");
-  expect(result.value.note).toBeUndefined();
-});
-
-test("rejects a final note without body text", () => {
-  const result = parsePolishRequest({
-    text: "\n\n备注：专业，高质量",
-    style: "natural",
-    quality: "balanced",
-  });
-
-  if (result.ok) {
-    throw new Error("Expected request parsing to fail.");
-  }
-
-  expect(result.error.code).toBe("invalid_text");
-  expect(result.error.message).toBe("`text` must be a non-empty string after removing the note.");
-});
-
-test("rejects text over the character limit after note extraction", () => {
-  const result = parsePolishRequest({
-    text: `${"a".repeat(maxTextCharacters + 1)}\n\n备注：专业`,
-    style: "natural",
-    quality: "balanced",
-  });
-
-  if (result.ok) {
-    throw new Error("Expected request parsing to fail.");
-  }
-
-  expect(result.error.code).toBe("text_too_long");
-});
-
-test("rejects notes over the character limit", () => {
-  const result = parsePolishRequest({
-    text: `Main text\n\n备注：${"a".repeat(maxEmbeddedNoteCharacters + 1)}`,
-    style: "natural",
-    quality: "balanced",
-  });
-
-  if (result.ok) {
-    throw new Error("Expected request parsing to fail.");
-  }
-
-  expect(result.error.code).toBe("note_too_long");
-});
-
-test("rejects unsupported style and quality values", () => {
-  const badStyle = parsePolishRequest({
-    text: "Main text",
-    style: "slack",
-    quality: "balanced",
-  });
-  const badQuality = parsePolishRequest({
-    text: "Main text",
-    style: "natural",
-    quality: "fast",
-  });
-
-  if (badStyle.ok || badQuality.ok) {
-    throw new Error("Expected request parsing to fail.");
-  }
-
-  expect(badStyle.error.code).toBe("invalid_style");
-  expect(badQuality.error.code).toBe("invalid_quality");
-});
-
-test.each(["constructor", "toString", "__proto__"])("rejects inherited quality key %s", (quality) => {
-  expect(parsePolishRequest({ text: "Review tomorrow", quality })).toMatchObject({
+test.each([
+  [{ text: " " }, "invalid_text"],
+  [{ text: "x".repeat(8001) }, "text_too_long"],
+  [{ note: 3 }, "invalid_note"],
+  [{ note: null }, "invalid_note"],
+  [{ note: "x".repeat(1001) }, "note_too_long"],
+  [{ style: "slack" }, "invalid_style"],
+  [{ quality: "fast" }, "invalid_quality"],
+  ...["constructor", "toString", "__proto__"].map((quality): [object, string] => [{ quality }, "invalid_quality"]),
+])("rejects invalid inputs %#", (input, code) => {
+  expect(parsePolishRequest(Object.assign({ text: "draft" }, input))).toMatchObject({
     ok: false,
     status: 400,
-    error: { code: "invalid_quality" },
+    error: { code },
   });
 });

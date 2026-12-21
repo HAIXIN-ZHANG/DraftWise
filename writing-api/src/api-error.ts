@@ -1,6 +1,9 @@
 import type { Response } from "express";
 
 export type ApiErrorCode =
+  | "invalid_note"
+  | "unsupported_charset"
+  | "invalid_body"
   | "invalid_json"
   | "invalid_request"
   | "invalid_text"

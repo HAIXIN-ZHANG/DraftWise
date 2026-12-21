@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import safeCompare from "tsscmp";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { apiError, sendApiError } from "./api-error.js";
 import { getApiToken } from "./config.js";
 
@@ -21,5 +21,6 @@ export function requireToken(req: Request, res: Response, next: NextFunction) {
 }
 
 function safeTokenEqual(providedToken: string, expectedToken: string) {
-  return safeCompare(providedToken, expectedToken);
+  const digest = (token: string) => createHash("sha256").update(token).digest();
+  return timingSafeEqual(digest(providedToken), digest(expectedToken));
 }

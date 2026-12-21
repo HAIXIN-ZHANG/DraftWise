@@ -3,6 +3,7 @@ import { apiError, type ApiError } from "./api-error.js";
 import { logPolishMetadata, sanitizeError, type SafeError } from "./logger.js";
 import {
   openaiTimeoutMs,
+  overallTimeoutMs,
   qualityModelFallbacks,
   reasoningByModel,
   type PolishQuality,
@@ -38,12 +39,16 @@ export async function polishWithFallback(
   openai: OpenAI,
   params: PolishWithFallbackParams,
 ): Promise<PolishWithFallbackResult> {
+  const deadline = performance.now() + overallTimeoutMs;
   const models = qualityModelFallbacks[params.quality];
   let lastError: unknown;
 
   // Fallbacks are for transient/provider issues, not for validation errors.
   for (const [index, model] of models.entries()) {
     const attemptStartedAt = Date.now();
+    const remaining = Math.floor(deadline - performance.now());
+    const timeoutError = () => Object.assign(new Error("Rewrite deadline reached."), { code: "timeout" });
+    if (remaining <= 0) throw timeoutError();
 
     try {
       const response = await openai.responses.create(
@@ -57,11 +62,13 @@ export async function polishWithFallback(
           store: false,
         },
         {
-          timeout: openaiTimeoutMs,
+          timeout: Math.min(openaiTimeoutMs, remaining),
+          signal: AbortSignal.timeout(remaining),
           maxRetries: 0,
         },
       );
 
+      if (performance.now() >= deadline) throw timeoutError();
       // The SDK's output_text can also include partial or intermediate text.
       if (response.status !== "completed" || response.error) {
         throw new Error("OpenAI did not complete the rewrite.");

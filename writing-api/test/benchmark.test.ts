@@ -1,21 +1,15 @@
 import { addSample, summarize, type Sample } from "../scripts/samples";
-
-const meta = { model: "actual", cacheHit: false, inFlightHit: false, fallbackUsed: false };
-test("keeps cache, shared and fallback latencies out of fresh model timings", () => {
+test("groups by returned model and fallback and omits tiny-sample percentiles", () => {
   const samples: Sample[] = [];
-  addSample(samples, "balanced", meta, 500);
-  addSample(samples, "balanced", meta, 300);
-  addSample(samples, "balanced", { ...meta, cacheHit: true }, 2);
-  addSample(samples, "balanced", { ...meta, inFlightHit: true }, 120);
-  addSample(samples, "balanced", { ...meta, model: "other", fallbackUsed: true }, 2000);
-  expect(summarize(samples)).toMatchObject([
-    { model: "actual", source: "fresh", runs: 2, p50Ms: 300, p90Ms: 500, avgMs: 400 },
-    { source: "cache", runs: 1, avgMs: 2 },
-    { source: "in-flight", runs: 1, avgMs: 120 },
-    { model: "other", source: "fresh", fallback: true, avgMs: 2000 },
-  ]);
+  for (let i = 1; i <= 20; i++) addSample(samples, "balanced", { model: "actual", fallbackUsed: false }, i);
+  addSample(samples, "balanced", { model: "other", fallbackUsed: true }, 500);
+  const rows = summarize(samples);
+  expect(rows[0]).toMatchObject({ model: "actual", runs: 20, p50Ms: 10, p90Ms: 18 });
+  expect(rows[1]).toMatchObject({ model: "other", fallback: true, runs: 1, avgMs: 500 });
+  expect(rows[1]).not.toHaveProperty("p50Ms");
+  expect(rows[1]).not.toHaveProperty("p90Ms");
 });
-test("rejects missing or contradictory benchmark metadata", () => {
-  expect(() => addSample([], "cheap", {}, 1)).toThrow();
-  expect(() => addSample([], "cheap", { ...meta, cacheHit: true, inFlightHit: true }, 1)).toThrow();
+test("rejects unknown model or fallback", () => {
+  for (const meta of [{}, { model: "a" }, { model: "", fallbackUsed: true }])
+    expect(() => addSample([], "cheap", meta, 5)).toThrow();
 });
