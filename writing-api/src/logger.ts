@@ -1,4 +1,4 @@
-import type { PolishModel, PolishQuality, PolishStyle } from "./polish-options.js";
+import type { PolishQuality, PolishStyle } from "./polish-options.js";
 
 export type SafeError = {
   name?: string;
@@ -12,7 +12,7 @@ export type PolishMetadata = {
   requestId?: string;
   style: PolishStyle;
   quality: PolishQuality;
-  model: PolishModel;
+  model: string;
   durationMs: number;
   success: boolean;
   error?: SafeError;

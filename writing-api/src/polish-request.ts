@@ -2,7 +2,7 @@ import { apiError, type ApiError } from "./api-error.js";
 import { extractEmbeddedNote } from "./embedded-note.js";
 import {
   maxTextCharacters,
-  qualityToModel,
+  isSupportedQuality,
   supportedStyles,
   type PolishQuality,
   type PolishStyle,
@@ -79,10 +79,6 @@ function resolveStyle(value: unknown): PolishStyle | undefined {
   if (supportedStyles.includes(value as PolishStyle)) {
     return value as PolishStyle;
   }
-}
-
-function isSupportedQuality(value: unknown): value is PolishQuality {
-  return typeof value === "string" && value in qualityToModel;
 }
 
 function invalid(code: ApiError["code"], message: string): ParsePolishRequestResult {

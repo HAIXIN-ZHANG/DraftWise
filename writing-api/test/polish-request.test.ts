@@ -145,3 +145,11 @@ test("rejects unsupported style and quality values", () => {
   expect(badStyle.error.code).toBe("invalid_style");
   expect(badQuality.error.code).toBe("invalid_quality");
 });
+
+test.each(["constructor", "toString", "__proto__"])("rejects inherited quality key %s", (quality) => {
+  expect(parsePolishRequest({ text: "Review tomorrow", quality })).toMatchObject({
+    ok: false,
+    status: 400,
+    error: { code: "invalid_quality" },
+  });
+});

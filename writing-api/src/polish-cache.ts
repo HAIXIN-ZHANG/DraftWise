@@ -1,7 +1,7 @@
 import objectHash from "object-hash";
 import { maxPolishCacheEntries, polishCacheTtlMs, type PolishQuality, type PolishStyle } from "./polish-options.js";
 
-export const polishCacheVersion = "v1";
+export const polishCacheVersion = "v2";
 
 export type PolishCacheKeyParams = {
   text: string;

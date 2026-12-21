@@ -1,13 +1,7 @@
 import type OpenAI from "openai";
 import { apiError, type ApiError } from "./api-error.js";
 import { logPolishMetadata, sanitizeError, type SafeError } from "./logger.js";
-import {
-  openaiTimeoutMs,
-  qualityModelFallbacks,
-  type PolishModel,
-  type PolishQuality,
-  type PolishStyle,
-} from "./polish-options.js";
+import { openaiTimeoutMs, qualityModelFallbacks, type PolishQuality, type PolishStyle } from "./polish-options.js";
 import { buildSystemPrompt } from "./prompt.js";
 
 export type PolishWithFallbackParams = {
@@ -20,7 +14,7 @@ export type PolishWithFallbackParams = {
 
 export type PolishWithFallbackResult = {
   text: string;
-  model: PolishModel;
+  model: string;
   fallbackUsed: boolean;
   attemptCount: number;
 };
@@ -49,15 +43,10 @@ export async function polishWithFallback(
       const response = await openai.responses.create(
         {
           model,
+          reasoning: { effort: "low" },
           input: [
-            {
-              role: "system",
-              content: buildSystemPrompt(params.style, params.note),
-            },
-            {
-              role: "user",
-              content: params.text,
-            },
+            { role: "developer", content: buildSystemPrompt(params.style) },
+            { role: "user", content: JSON.stringify({ text: params.text, note: params.note }) },
           ],
           store: false,
         },
@@ -67,17 +56,33 @@ export async function polishWithFallback(
         },
       );
 
-      const polishedText = response.output_text?.trim();
+      // The SDK's output_text can also include partial or intermediate text.
+      if (response.status !== "completed" || response.error) {
+        throw new Error("OpenAI did not complete the rewrite.");
+      }
+      const drafts: string[] = [];
+      for (const item of response.output) {
+        if (item.type !== "message") continue;
+        if (item.status !== "completed" || item.content.some((part) => part.type === "refusal")) {
+          throw new Error("OpenAI did not return a complete draft.");
+        }
+        if ("phase" in item && item.phase === "commentary") continue;
+        for (const part of item.content) {
+          if (part.type === "output_text") drafts.push(part.text);
+        }
+      }
+      const polishedText = drafts.join("").trim();
 
       if (!polishedText) {
         throw new EmptyOpenAIResponseError();
       }
 
+      const actualModel = response.model || model;
       logPolishMetadata({
         requestId: params.requestId,
         style: params.style,
         quality: params.quality,
-        model,
+        model: actualModel,
         durationMs: Date.now() - attemptStartedAt,
         success: true,
         attempt: index + 1,
@@ -87,7 +92,7 @@ export async function polishWithFallback(
 
       return {
         text: polishedText,
-        model,
+        model: actualModel,
         fallbackUsed: index > 0,
         attemptCount: index + 1,
       };
@@ -136,7 +141,7 @@ export function openAIErrorToApiError(error: unknown): { status: number; error: 
     };
   }
 
-  if (safeError.status === 429) {
+  if (safeError.status === 429 && !isQuotaError(safeError)) {
     return {
       status: 429,
       error: apiError("openai_rate_limited", "OpenAI rate limit was reached. Please try again later.", {
@@ -153,7 +158,16 @@ export function openAIErrorToApiError(error: unknown): { status: number; error: 
   };
 }
 
+function isQuotaError(error: SafeError) {
+  return (
+    error.code === "insufficient_quota" ||
+    error.type === "insufficient_quota" ||
+    error.code === "billing_hard_limit_reached"
+  );
+}
+
 function shouldFallback(error: SafeError) {
+  if (isQuotaError(error)) return false;
   // Keep this conservative so bad requests fail quickly instead of spending extra calls.
   if (error.status === 408 || error.status === 409 || error.status === 429) {
     return true;

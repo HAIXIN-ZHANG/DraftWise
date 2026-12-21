@@ -12,11 +12,11 @@ pnpm run check
 pnpm run build
 ```
 
-The check runs ESLint, Prettier, Jest and TypeScript checks for the app, tests and scripts. Tests use simulated model responses and need no credentials.
+The check runs ESLint, Prettier, Jest and TypeScript checks for the app, tests and scripts. Tests run the OpenAI SDK against an in-memory transport. They verify request bodies, fallback order, response parsing and failure handling. They use no credentials or live model calls.
 
 ## Optional live use
 
-Live requests send text and editing notes to OpenAI and may incur charges. Only use text you have permission to share. Keep the server on a trusted machine. The Express listener can accept connections on other interfaces. Do not expose it to the public internet.
+Live requests send text and editing notes to OpenAI and may incur charges. Only use text you have permission to share. The server listens only on the IPv4 loopback address. Keep it local.
 
 Copy `.env.example` to `.env` and replace both placeholders. Use a long, random `API_TOKEN` for the client and a separate `OPENAI_API_KEY` for the server. Keep both private. The default port is 3000. After building, run `pnpm start`, or use `pnpm dev` for development.
 
@@ -27,7 +27,7 @@ Copy `.env.example` to `.env` and replace both placeholders. Use a long, random 
 Send JSON to `POST /polish` with the `X-API-Token` header. For this example, set `API_TOKEN` in the client shell to match the server.
 
 ```sh
-curl http://localhost:3000/polish \
+curl http://127.0.0.1:3000/polish \
   -H 'Content-Type: application/json' \
   -H "X-API-Token: $API_TOKEN" \
   -d '{"text":"I should be able to investigate tomorrow.","style":"professional","quality":"balanced"}'
@@ -41,9 +41,23 @@ A successful response contains `text` and `meta`. Log the `X-Request-Id` when tr
 | `style`   | `natural`, `professional`, `concise`                  |
 | `quality` | `cheap`, `balanced`, `quality`                        |
 
-The [model configuration](src/polish-options.ts) fixes the sequence of models for each tier. The server retries with a lower tier on eligible failures. The configured timeout is eight seconds per model request.
+## Model selection
 
-A final line starting with `note:`, `备注：` or `备注:` can guide the edit. The parser separates this note from the body. Notes are limited to 1,000 characters. For example,
+The [model configuration](src/polish-options.ts) maps the existing Shortcut settings to Responses API models. Without a quality preference the server uses `balanced`.
+
+| Tier       | First model                                                                  | Reasoning effort | Fallback order   |
+| ---------- | ---------------------------------------------------------------------------- | ---------------- | ---------------- |
+| `cheap`    | [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)       | low              | No fallback      |
+| `balanced` | [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra) | low              | Luna             |
+| `quality`  | [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol)     | low              | Terra, then Luna |
+
+The previous entry tier used [GPT-5.4 nano, now deprecated](https://developers.openai.com/api/docs/deprecations). The tier names describe routing preferences. The pilot has no live quality, latency or cost comparison for these models.
+
+The SDK has an eight-second timeout per attempt and automatic retries are disabled. Temporary provider errors and missing models can trigger a lower tier. Each attempt may incur charges. Invalid credentials, insufficient quota, refusals and incomplete drafts stop the request. The API returns only completed draft text.
+
+## Editing preferences
+
+A final line starting with `note:`, `备注：` or `备注:` can guide the edit. The parser separates this note from the body. Recognized style and tier keywords in the note override the corresponding request fields. The draft and note travel as user data, separate from developer instructions. Notes are limited to 1,000 characters. For example,
 
 ```text
 I should be able to investigate tomorrow. I'll post an update in the thread.
@@ -66,4 +80,4 @@ The original iPhone workflow used the same JSON contract with a reachable server
 - The server limits each token to 20 requests per 60 seconds. It returns HTTP 429 with `Retry-After` when the limit is exceeded.
 - Identical requests in progress share one model call. The process caches successful results in memory for up to 60 seconds and clears the cache at capacity (300 entries) before adding another.
 - The application logs request metadata and omits message bodies. The OpenAI request sets `store: false`. There is no application database.
-- The optional [latency script](scripts/benchmark.ts) repeats inputs against a running API and can incur charges. Results can include cache hits and fallback models. Use the [offline study](../evaluation/) for the separate question of detecting meaning changes.
+- The optional [latency script](scripts/benchmark.ts) repeats inputs against a running API and can incur charges. It groups round-trip times by requested tier, reported model, fallback use and response source. Only fresh samples include a new model request. Cache hits and shared requests have separate rows. The [offline study](../evaluation/) measures detection of meaning changes.

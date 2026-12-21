@@ -2,9 +2,9 @@ export const supportedStyles = ["natural", "professional", "concise"] as const;
 
 // Quality names are cost/quality tiers; they are not strict latency guarantees.
 export const qualityToModel = {
-  cheap: "gpt-5.4-nano",
-  balanced: "gpt-5.4-mini",
-  quality: "gpt-5.4",
+  cheap: "gpt-6-luna",
+  balanced: "gpt-6.1-terra",
+  quality: "gpt-6.2-sol",
 } as const;
 
 export const maxTextCharacters = 8_000;
@@ -16,6 +16,10 @@ export const maxPolishCacheEntries = 300;
 export type PolishStyle = (typeof supportedStyles)[number];
 export type PolishQuality = keyof typeof qualityToModel;
 export type PolishModel = (typeof qualityToModel)[PolishQuality];
+
+export function isSupportedQuality(value: unknown): value is PolishQuality {
+  return typeof value === "string" && Object.hasOwn(qualityToModel, value);
+}
 
 export const qualityModelFallbacks = {
   cheap: [qualityToModel.cheap],

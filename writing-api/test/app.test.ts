@@ -71,7 +71,7 @@ test("polish rejects invalid text before calling OpenAI", async () => {
 test("polish returns text, request ID, and response metadata", async () => {
   const polishSpy = jest.spyOn(openaiPolish, "polishWithFallback").mockResolvedValue({
     text: "I checked this issue, and the backend is not returning data yet.",
-    model: "gpt-5.4-mini",
+    model: "gpt-6.1-terra",
     fallbackUsed: false,
     attemptCount: 1,
   });
@@ -100,7 +100,7 @@ test("polish returns text, request ID, and response metadata", async () => {
   expect(body.meta.requestId).toBe(response.headers["x-request-id"]);
   expect(body.meta.style).toBe("professional");
   expect(body.meta.quality).toBe("balanced");
-  expect(body.meta.model).toBe("gpt-5.4-mini");
+  expect(body.meta.model).toBe("gpt-6.1-terra");
   expect(body.meta.cacheHit).toBe(false);
   expect(body.meta.inFlightHit).toBe(false);
   expect(body.meta.inputChars).toBe(50);

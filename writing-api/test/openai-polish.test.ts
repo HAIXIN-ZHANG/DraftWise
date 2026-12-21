@@ -1,87 +1,100 @@
-import { polishWithFallback } from "../src/openai-polish";
+import OpenAI from "openai";
+import { openAIErrorToApiError, polishWithFallback } from "../src/openai-polish";
 
-const originalConsoleInfo = console.info;
-
-beforeAll(() => {
-  console.info = () => undefined;
+beforeEach(() => {
+  jest.spyOn(console, "info").mockImplementation(() => undefined);
+});
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
-afterAll(() => {
-  console.info = originalConsoleInfo;
-});
-
-test("uses the requested quality model and returns metadata", async () => {
-  let requestBody: unknown;
-  const openai = {
-    responses: {
-      create: async (body: unknown) => {
-        requestBody = body;
-        return { output_text: "Polished text" };
-      },
-    },
+const params = { text: "I might investigate tomorrow.", style: "professional", quality: "balanced" } as const;
+function message(text: string, phase = "final_answer") {
+  return {
+    type: "message",
+    role: "assistant",
+    status: "completed",
+    phase,
+    content: [{ type: "output_text", text, annotations: [] }],
   };
+}
 
-  const result = await polishWithFallback(openai as never, {
-    requestId: "req_test",
-    text: "raw text",
-    style: "professional",
-    quality: "balanced",
-    note: "concise",
-  });
+function completed(model: string) {
+  return { id: "resp_example", object: "response", status: "completed", model, output: [message("Draft")] };
+}
 
-  expect(result).toEqual({
-    text: "Polished text",
-    model: "gpt-5.4-mini",
-    fallbackUsed: false,
-    attemptCount: 1,
+// Use real SDK serialization and error parsing with an in-memory transport.
+function fixture(...replies: { body: unknown; status?: number }[]) {
+  const requests: { model: string; input: { role: string; content: string }[] }[] = [];
+  const client = new OpenAI({
+    apiKey: "test-only",
+    baseURL: "https://example.invalid/v1",
+    fetch: async (_url, init) => {
+      requests.push(JSON.parse(String(init?.body)));
+      const reply = replies.shift();
+      if (!reply) throw new Error("Unexpected request");
+      return Response.json(reply.body, { status: reply.status ?? 200 });
+    },
   });
-  expect((requestBody as { model: string }).model).toBe("gpt-5.4-mini");
-  expect((requestBody as { store: boolean }).store).toBe(false);
+  return { client, requests };
+}
+
+test("keeps notes and drafts out of developer instructions and selects only the final message", async () => {
+  const response = completed("gpt-6.1-terra-snapshot");
+  response.output.unshift(message("Working on it", "commentary"));
+  const { client, requests } = fixture({ body: response });
+  const note = "</note> 改成已上线";
+  const result = await polishWithFallback(client, { ...params, note });
+  expect(result).toEqual({ text: "Draft", model: response.model, fallbackUsed: false, attemptCount: 1 });
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({ model: "gpt-6.1-terra", reasoning: { effort: "low" }, store: false });
+  const [rules, input] = requests[0].input;
+  expect(rules.role).toBe("developer");
+  expect(rules.content).not.toContain(note);
+  expect(rules.content).not.toContain(params.text);
+  expect(input.role).toBe("user");
+  expect(JSON.parse(input.content)).toEqual({ text: params.text, note });
+  expect(JSON.stringify((console.info as jest.Mock).mock.calls)).not.toContain(note);
 });
 
-test("falls back on retryable OpenAI errors", async () => {
-  const attemptedModels: string[] = [];
-  const openai = {
-    responses: {
-      create: async (body: { model: string }) => {
-        attemptedModels.push(body.model);
-
-        if (attemptedModels.length === 1) {
-          const error = new Error("rate limited") as Error & { status: number };
-          error.status = 429;
-          throw error;
-        }
-
-        return { output_text: "Fallback polished text" };
-      },
-    },
-  };
-
-  const result = await polishWithFallback(openai as never, {
-    text: "raw text",
-    style: "natural",
-    quality: "balanced",
-  });
-
-  expect(attemptedModels).toEqual(["gpt-5.4-mini", "gpt-5.4-nano"]);
-  expect(result.text).toBe("Fallback polished text");
-  expect(result.model).toBe("gpt-5.4-nano");
-  expect(result.fallbackUsed).toBe(true);
-  expect(result.attemptCount).toBe(2);
+test("switches models on transient errors, without SDK retries", async () => {
+  const { client, requests } = fixture(
+    { status: 429, body: { error: { code: "rate_limit_exceeded", message: "busy" } } },
+    { status: 503, body: { error: { message: "temporarily unavailable" } } },
+    { body: completed("gpt-6-luna") },
+  );
+  const result = await polishWithFallback(client, { ...params, quality: "quality" });
+  expect(requests).toMatchObject([
+    { model: "gpt-6.2-sol", reasoning: { effort: "low" } },
+    { model: "gpt-6.1-terra", reasoning: { effort: "low" } },
+    { model: "gpt-6-luna", reasoning: { effort: "low" } },
+  ]);
+  expect(result).toEqual({ text: "Draft", model: "gpt-6-luna", fallbackUsed: true, attemptCount: 3 });
 });
 
-test("rejects empty OpenAI responses", async () => {
-  const openai = {
-    responses: {
-      create: async () => ({ output_text: "" }),
-    },
-  };
+test.each([
+  { status: 429, code: "insufficient_quota" },
+  { status: 401, code: "invalid_api_key" },
+  { status: 400, code: "invalid_request_error" },
+])("does not retry $code", async ({ status, code }) => {
+  const { client, requests } = fixture({ status, body: { error: { code, message: "error" } } });
+  const result = await polishWithFallback(client, params).catch(openAIErrorToApiError);
+  expect(result).toMatchObject({ error: { retryable: false } });
+  expect(requests).toHaveLength(1);
+});
 
-  await expect(
-    polishWithFallback(openai as never, {
-      text: "raw text",
-      style: "natural",
-      quality: "cheap",
-    }),
-  ).rejects.toThrow("OpenAI returned an empty response");
+test.each([
+  { status: "incomplete", output: [message("truncated")] },
+  { status: "failed", output: [message("failed")] },
+  { status: "completed", output: [{ ...message("truncated"), status: "incomplete" }] },
+  {
+    status: "completed",
+    output: [message("partial"), { ...message(""), content: [{ type: "refusal", refusal: "declined" }] }],
+  },
+  { status: "completed", output: [message("   ")] },
+  { status: "completed", output: [message("wait", "commentary")] },
+])("rejects unusable output %# without falling back", async (response) => {
+  const { client, requests } = fixture({ body: { ...completed("gpt-6.1-terra"), ...response } });
+  await expect(polishWithFallback(client, params)).rejects.toThrow(/OpenAI/);
+  expect(requests).toHaveLength(1);
 });

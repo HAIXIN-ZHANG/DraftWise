@@ -49,6 +49,6 @@ pnpm run check
 pnpm run build
 ```
 
-The tests use model doubles. A live rewrite sends text to OpenAI and may incur charges. CI runs the checks and build only.
+The API tests exercise the OpenAI SDK with simulated HTTP responses. A live rewrite sends text to OpenAI and may incur charges. CI runs the checks and build only.
 
 [Method and limitations](evaluation/README.md#limitations) · [Detailed scoring](evaluation/poc-results.md) · [Project history](docs/history.md)
