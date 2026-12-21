@@ -28,4 +28,6 @@ The archived repository retains the original hashes.
 | [e1ee70b0](https://github.com/HAIXIN-ZHANG/DraftWise-AI/commit/e1ee70b023ccd9bb814d88d8ac000beb38a5d1ae) | [e9034f02](https://github.com/HAIXIN-ZHANG/DraftWise/commit/e9034f020b51d79df9f65e24fe1ffa0a92d92dd1) |
 | [240a57c3](https://github.com/HAIXIN-ZHANG/DraftWise-AI/commit/240a57c3906436c400c95b0f4098bfb633fbd422) | [ca8875b6](https://github.com/HAIXIN-ZHANG/DraftWise/commit/ca8875b68c74af5b2f39caf85df36c08baf408cc) |
 
-The current workflow runs tests and builds the API. It has no deployment step.
+The main entry point now compares literal details locally and offers a separate review prompt. Saved replies preserve the original pilot. The [drift study](../evaluation/drift-v2/PROTOCOL.md) measures future drafts separately.
+
+Push and pull-request checks test both paths and build the API and site. Only the manually triggered Pages workflow can publish the static site from main. The writing API has no deployment workflow.

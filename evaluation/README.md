@@ -32,6 +32,8 @@ instead of arranging cover. [See the prompt response](runs/check-prompt/F02.txt)
 | High-severity changes caught | 8/30 | 13/30 | 13/30 | 29/30 |
 | Legitimate paraphrases flagged | 4/8 | 4/8 | 5/8 | 0/8 |
 
+**Development-set leakage.** The review prompt contains example transformations matching F02, F05, F16 and F21. Its exemptions cover the kinds of paraphrase in all eight legitimate pairs. The 35/36 result describes this development set.
+
 “Either tool” counts each change or flagged paraphrase once across both web tools.
 A high-severity change would alter what a reader does. Lower is better in the
 last row. Combined coverage ranged from **36.1% to 47.2%**

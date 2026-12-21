@@ -123,6 +123,8 @@ A second reviewer scored every pair from the [review packet](review-evidence.md)
 
 ## Check prompt validation
 
+**Development-set leakage.** The review prompt contains example transformations matching F02, F05, F16 and F21. Its exemptions cover the kinds of paraphrase in all eight legitimate pairs. The 35/36 result describes this development set. This section records the pilot decision at the time. The current project also includes a browser comparison.
+
 **KEEP for personal review on this pilot.** The [preregistered rule](../prompts/CHECK-PROMPT.md#validation-plan) required at least 21/30 high-severity hits and at most 2/8 hard negatives flagged. The prompt reached **29/30 (96.7%)** and **0/8**. The project remains paused.
 
 | Measure | Check prompt | Meaning Guard or Edit Check (pilot union) |

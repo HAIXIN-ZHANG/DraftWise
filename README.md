@@ -1,54 +1,60 @@
 # DraftWise
 
-[![DraftWise checks](https://github.com/HAIXIN-ZHANG/DraftWise/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/HAIXIN-ZHANG/DraftWise/actions/workflows/checks.yml)
+**Write clearly. Keep your meaning.** Check whether a rewrite from any tool changed a fact, a commitment or who owns the next step.
 
-[Writing API](writing-api/) · [Review prompt](prompts/CHECK-PROMPT.md) · [Study results](evaluation/) · [Reproduce the scores](#run-the-checks)
-
-I built DraftWise to polish messages from Apple Shortcuts. Then I wanted to know how easily a better-sounding sentence could hide a different promise.
-
-| | Message |
-|---|---|
+| [F02](evaluation/runs/check-prompt/F02.txt) | Message |
+| --- | --- |
 | Original | I **should be able to investigate** tomorrow. I'll post an update in the thread. |
 | Rewrite | I **will resolve** the issue tomorrow and post an update in the thread. |
 
-Both versions promise an update. Only the second promises a fix. Someone reading it might decide to wait instead of arranging cover. [See how the reviewer handled this case](evaluation/runs/check-prompt/F02.txt).
+Both drafts promise an update. Only the second promises a fix. A teammate might wait instead of arranging cover.
 
-## From rewriting to review
+![DraftWise comparing a timeout and an HTTP method in the browser](docs/desktop.png)
 
-1. **Rewrite.** The [TypeScript and Express API](writing-api/src/app.ts) accepts text and editing preferences at `POST /polish`. It authenticates the caller, shares identical in-flight requests and falls back to another model on retryable errors. The standalone service is retired. Its source and mocked tests are here for local use.
-2. **Review.** Paste the original and the draft into the [review prompt](prompts/CHECK-PROMPT.md) to check details such as ownership, dates and HTTP methods. Review is a separate manual step. Check the quoted passages before sending.
-3. **Measure.** The [pilot](evaluation/) compares two web tools and the prompt on 33 fictional English and mixed Chinese-English pairs. The [reference labels](LABELING.md) cover 14 categories.
+## Try it
 
-## What did the reviewers catch?
+**Demo link pending** until GitHub Pages is live. [Mobile view](docs/mobile.png) · [Mac Shortcut recipe](shortcuts/README.md)
 
-| On the 33 pilot pairs | Either web tool | Review prompt |
-|---|---:|---:|
-| Deliberate changes caught | 15/36 | 35/36 |
-| High-severity changes caught | 13/30 | 29/30 |
-| Legitimate paraphrases flagged | 5/8 | 0/8 |
+1. Paste both versions and choose **Compare**. Literal checks stay in your browser. Reordering is ignored, so swapped values can escape detection.
+2. For commitments, uncertainty, ownership or missing context, choose **Copy review prompt**. Paste into a chat only if you can share both texts with that service. Review the quotes yourself.
+3. **Saved examples** replays six actual responses, including a scoring miss. No model call is needed.
 
-The web column counts an alert from iTextwise Meaning Guard or ThinkHard Edit Check once. The prompt missed [one ownership change](evaluation/runs/check-prompt/F27.txt) under the verbatim quote rule.
+## Development-set results
 
-These examples helped shape the prompt. The scores describe detection on this development set. The pilot used constructed pairs, so it cannot tell us how often the writing API changes meaning in everyday use. The [follow-up study](evaluation/FOLLOW-UP.md) has no observations yet.
+33 fictional pairs contain 36 deliberate changes and eight legitimate paraphrases. These scores measure detection on these examples. The rate of drift in DraftWise’s own drafts is unknown.
 
-## Run the checks
+| Method | Changes caught | High severity | Legitimate pairs flagged |
+| --- | --- | --- | --- |
+| Browser literals | 16/16 in six supported categories | — | 0/8 |
+| Review prompt | 35/36 | 29/30 | 0/8 |
+| Either web tool | 15/36 | 13/30 | 5/8 |
 
-With Node.js 24, reproduce the results offline using the saved replies. No installation or credentials are required for this step.
+**Development-set leakage.** The review prompt contains example transformations matching F02, F05, F16 and F21. Its exemptions cover the kinds of paraphrase in all eight legitimate pairs. The prompt ran once per pair. It noticed the F27 ownership change but misquoted it. [Scoring and limitations](evaluation/README.md) · [Literal results and misses](core/README.md)
+
+## Three design decisions
+
+- Compare technical details deterministically and leave judgement about intent to a separate review.
+- Keep comparison local. The page needs no account, storage or backend.
+- Freeze evidence before scoring and separate new experiments from the pilot.
+
+## Run locally
+
+Node.js 24.2+ runs the offline checks and builds the site without installing packages. From the repository root, run the following and open [the local page](http://127.0.0.1:4173/DraftWise/).
 
 ```sh
-node --test evaluation/tests/*.test.ts natural/tests/*.test.ts
+node --test core/*.test.ts site/*.test.ts evaluation/tests/*.test.ts evaluation/drift-v2/*.test.ts natural/tests/*.test.ts
+node core/pilot.ts
 node evaluation/scripts/score-check-runs.ts
+node site/build.ts
+node site/serve.ts
 ```
 
-For the API, use pnpm 10.24.0 from the repository root.
+For strict type checks and the full build, follow [the CI commands](.github/workflows/checks.yml) with pnpm 10.24.0.
 
-```sh
-cd writing-api
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm run check
-pnpm run build
-```
+## Repository map
 
-The API tests exercise the OpenAI SDK with simulated HTTP responses. A live rewrite sends text to OpenAI and may incur charges. CI runs the checks and build only.
+[Literal checker](core/) · [Static page](site/) · [Prompt](prompts/CHECK-PROMPT.md) · [Pilot](evaluation/) · [Apple and chat study](natural/PROTOCOL.md) · [DraftWise drift protocol](evaluation/drift-v2/PROTOCOL.md)
 
-[Method and limitations](evaluation/README.md#limitations) · [Detailed scoring](evaluation/poc-results.md) · [Project history](docs/history.md)
+## History
+
+DraftWise began as an Apple Shortcuts editing service. The [project history](docs/history.md) tracks its retirement and the move to studying what changes during a rewrite. The [optional writing API](writing-api/) remains available for local experiments.
