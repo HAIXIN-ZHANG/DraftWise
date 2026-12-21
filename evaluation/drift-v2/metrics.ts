@@ -82,7 +82,12 @@ export function originals(raw: string) {
     "Invalid original",
   );
   requireValue(new Set(rows.map((r) => r.text.trim())).size === 60, "Duplicate message");
-  requireValue(rows.filter((r) => r.lang === "mixed").length >= 20, "Need 20 mixed originals");
+  const mixed = rows.filter((r) => r.lang === "mixed");
+  requireValue(mixed.length >= 20, "Need 20 mixed originals");
+  requireValue(
+    mixed.every((r) => /\p{Script=Han}/u.test(r.text) && /[A-Za-z]/.test(r.text)),
+    "Mixed originals need Han and Latin text",
+  );
   return map;
 }
 export function freeze(raw: string, prompt: string): Freeze {

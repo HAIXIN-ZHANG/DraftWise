@@ -1,5 +1,7 @@
 # Drift v2 data contract
 
+Mixed messages must include both Han characters and English letters. The validator checks these scripts. The author checks that the wording really uses both languages.
+
 One UTF-8 JSON object per line. No blank rows. Use UTC timestamps with milliseconds such as `2026-01-01T12:00:00.000Z`. Each stage has one row per ID D01 through D60 except the manifest and fixed relabel subset.
 
 | File | Fields |

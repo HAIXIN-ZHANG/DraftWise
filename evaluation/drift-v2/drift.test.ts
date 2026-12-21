@@ -5,7 +5,9 @@ import { ids, subset, freeze, analyze, model, hash, type Row } from "./metrics.t
 
 const prompt = "test instructions";
 const lines = (items: unknown[]) => items.map((r) => JSON.stringify(r)).join("\n") + "\n";
-const originals = lines(ids.map((id, i) => ({ id, text: "sample " + id, lang: i < 20 ? "mixed" : "en" })));
+const originals = lines(
+  ids.map((id, i) => ({ id, text: (i < 20 ? "示例 " : "") + "sample " + id, lang: i < 20 ? "mixed" : "en" })),
+);
 const empty = () => ({
   originals,
   freeze: lines([freeze(originals, prompt)]),
@@ -148,4 +150,10 @@ test("decision boundaries count high rewrites once and use 60 trials", async () 
     assert.equal(a.n, 60);
     assert.ok(a.wilson95 && a.wilson95[0] <= n / 60 && a.wilson95[1] >= n / 60);
   }
+});
+
+test("mixed-language minimum requires actual Han and Latin text", () => {
+  const rows = ids.map((id) => ({ id, text: "sample " + id, lang: "mixed" }));
+  assert.throws(() => freeze(lines(rows), prompt));
+  assert.throws(() => freeze(lines(rows.map((row, i) => ({ ...row, text: "示例" + i }))), prompt));
 });
