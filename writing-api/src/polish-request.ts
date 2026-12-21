@@ -22,8 +22,7 @@ export type ParsedPolishRequest = {
 };
 
 type ParsePolishRequestResult =
-  | { ok: true; value: ParsedPolishRequest }
-  | { ok: false; status: number; error: ApiError };
+  { ok: true; value: ParsedPolishRequest } | { ok: false; status: number; error: ApiError };
 
 export function parsePolishRequest(body: unknown): ParsePolishRequestResult {
   if (!body || typeof body !== "object") {

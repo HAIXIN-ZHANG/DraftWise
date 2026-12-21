@@ -47,7 +47,7 @@ test("keeps notes and drafts out of developer instructions and selects only the 
   const result = await polishWithFallback(client, { ...params, note });
   expect(result).toEqual({ text: "Draft", model: response.model, fallbackUsed: false, attemptCount: 1 });
   expect(requests).toHaveLength(1);
-  expect(requests[0]).toMatchObject({ model: "gpt-6.1-terra", reasoning: { effort: "low" }, store: false });
+  expect(requests[0]).toMatchObject({ model: "gpt-6.1-terra", reasoning: { effort: "none" }, store: false });
   const [rules, input] = requests[0].input;
   expect(rules.role).toBe("developer");
   expect(rules.content).not.toContain(note);
@@ -57,7 +57,7 @@ test("keeps notes and drafts out of developer instructions and selects only the 
   expect(JSON.stringify((console.info as jest.Mock).mock.calls)).not.toContain(note);
 });
 
-test("switches models on transient errors, without SDK retries", async () => {
+test("switches model and effort on transient errors, without SDK retries", async () => {
   const { client, requests } = fixture(
     { status: 429, body: { error: { code: "rate_limit_exceeded", message: "busy" } } },
     { status: 503, body: { error: { message: "temporarily unavailable" } } },
@@ -66,8 +66,8 @@ test("switches models on transient errors, without SDK retries", async () => {
   const result = await polishWithFallback(client, { ...params, quality: "quality" });
   expect(requests).toMatchObject([
     { model: "gpt-6.2-sol", reasoning: { effort: "low" } },
-    { model: "gpt-6.1-terra", reasoning: { effort: "low" } },
-    { model: "gpt-6-luna", reasoning: { effort: "low" } },
+    { model: "gpt-6.1-terra", reasoning: { effort: "none" } },
+    { model: "gpt-6-luna", reasoning: { effort: "none" } },
   ]);
   expect(result).toEqual({ text: "Draft", model: "gpt-6-luna", fallbackUsed: true, attemptCount: 3 });
 });

@@ -97,6 +97,7 @@ test("polish returns text, request ID, and response metadata", async () => {
 
   expect(response.status).toBe(200);
   expect(body.text).toBe("I checked this issue, and the backend is not returning data yet.");
+  expect(body.meta.requestId).toMatch(/^[A-Za-z0-9_-]{21}$/);
   expect(body.meta.requestId).toBe(response.headers["x-request-id"]);
   expect(body.meta.style).toBe("professional");
   expect(body.meta.quality).toBe("balanced");
@@ -106,4 +107,23 @@ test("polish returns text, request ID, and response metadata", async () => {
   expect(body.meta.inputChars).toBe(50);
   expect(body.meta.outputChars).toBe(body.text.length);
   expect(polishSpy).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  { payload: '{"text":', status: 400, code: "invalid_json" },
+  { payload: JSON.stringify({ text: "x".repeat(33 * 1024) }), status: 413, code: "request_too_large" },
+])("returns a traceable $code response before a model call", async ({ payload, status, code }) => {
+  const polish = jest
+    .spyOn(openaiPolish, "polishWithFallback")
+    .mockRejectedValue(new Error("Unexpected model request"));
+  const result = await request(app)
+    .post("/polish")
+    .set("X-API-Token", "test-token")
+    .set("Content-Type", "application/json")
+    .send(payload);
+
+  expect(result.status).toBe(status);
+  expect(result.headers["x-request-id"]).toMatch(/^[A-Za-z0-9_-]{21}$/);
+  expect(result.body).toMatchObject({ error: { code }, requestId: result.headers["x-request-id"] });
+  expect(polish).not.toHaveBeenCalled();
 });

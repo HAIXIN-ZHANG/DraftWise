@@ -1,7 +1,7 @@
 import "dotenv/config";
 
 import express, { type NextFunction, type Request, type Response } from "express";
-import { nanoid } from "nanoid";
+import { randomBytes } from "node:crypto";
 import OpenAI from "openai";
 import { apiError, sendApiError } from "./api-error.js";
 import { requireToken } from "./auth.js";
@@ -19,7 +19,8 @@ export const app = express();
 app.disable("x-powered-by");
 // Create the request ID before body parsing so JSON syntax errors can still be traced.
 app.use((_req, res, next) => {
-  const requestId = nanoid();
+  // Retain the 21-character URL-safe IDs expected by existing clients.
+  const requestId = randomBytes(16).toString("base64url").slice(0, 21);
   res.locals.requestId = requestId;
   res.setHeader("X-Request-Id", requestId);
   next();

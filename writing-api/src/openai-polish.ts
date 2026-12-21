@@ -1,7 +1,13 @@
 import type OpenAI from "openai";
 import { apiError, type ApiError } from "./api-error.js";
 import { logPolishMetadata, sanitizeError, type SafeError } from "./logger.js";
-import { openaiTimeoutMs, qualityModelFallbacks, type PolishQuality, type PolishStyle } from "./polish-options.js";
+import {
+  openaiTimeoutMs,
+  qualityModelFallbacks,
+  reasoningByModel,
+  type PolishQuality,
+  type PolishStyle,
+} from "./polish-options.js";
 import { buildSystemPrompt } from "./prompt.js";
 
 export type PolishWithFallbackParams = {
@@ -43,7 +49,7 @@ export async function polishWithFallback(
       const response = await openai.responses.create(
         {
           model,
-          reasoning: { effort: "low" },
+          reasoning: { effort: reasoningByModel[model] },
           input: [
             { role: "developer", content: buildSystemPrompt(params.style) },
             { role: "user", content: JSON.stringify({ text: params.text, note: params.note }) },

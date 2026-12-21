@@ -17,6 +17,12 @@ export type PolishStyle = (typeof supportedStyles)[number];
 export type PolishQuality = keyof typeof qualityToModel;
 export type PolishModel = (typeof qualityToModel)[PolishQuality];
 
+export const reasoningByModel = {
+  [qualityToModel.cheap]: "none",
+  [qualityToModel.balanced]: "none",
+  [qualityToModel.quality]: "low",
+} as const satisfies Record<PolishModel, "none" | "low">;
+
 export function isSupportedQuality(value: unknown): value is PolishQuality {
   return typeof value === "string" && Object.hasOwn(qualityToModel, value);
 }

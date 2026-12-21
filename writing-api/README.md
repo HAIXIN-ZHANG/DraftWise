@@ -47,8 +47,8 @@ The [model configuration](src/polish-options.ts) maps the existing Shortcut sett
 
 | Tier       | First model                                                                  | Reasoning effort | Fallback order   |
 | ---------- | ---------------------------------------------------------------------------- | ---------------- | ---------------- |
-| `cheap`    | [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)       | low              | No fallback      |
-| `balanced` | [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra) | low              | Luna             |
+| `cheap`    | [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)       | none             | No fallback      |
+| `balanced` | [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra) | none             | Luna             |
 | `quality`  | [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol)     | low              | Terra, then Luna |
 
 The previous entry tier used [GPT-5.4 nano, now deprecated](https://developers.openai.com/api/docs/deprecations). The tier names describe routing preferences. The pilot has no live quality, latency or cost comparison for these models.

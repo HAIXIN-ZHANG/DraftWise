@@ -1,2 +1,8 @@
 allowBuilds:
   esbuild: true
+
+# Jest reporters and Istanbul still resolve older glob and minimatch releases.
+# Remove these bounds once the test toolchain resolves patched versions itself.
+overrides:
+  "glob@<14.0.6": 14.0.9
+  "minimatch@>=7.0.0 <11.0.8": 11.0.20
