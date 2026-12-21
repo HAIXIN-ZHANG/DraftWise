@@ -13,7 +13,7 @@ Both drafts promise an update. Only the second promises a fix. A teammate might 
 
 ## Try it
 
-**Demo link pending** until GitHub Pages is live. [Mobile view](docs/mobile.png) · [Mac Shortcut recipe](shortcuts/README.md)
+**[Try DraftWise](https://haixin-zhang.github.io/DraftWise/)** · [Mobile view](docs/mobile.png) · [Mac Shortcut recipe](shortcuts/README.md)
 
 1. Paste both versions and choose **Compare**. Literal checks stay in your browser. Reordering is ignored, so swapped values can escape detection.
 2. For commitments, uncertainty, ownership or missing context, choose **Copy review prompt**. Paste into a chat only if you can share both texts with that service. Review the quotes yourself.
