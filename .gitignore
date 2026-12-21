@@ -2,3 +2,4 @@
 /evaluation/FIELD-LOG.local.md
 .DS_Store
 .env
+/site/dist/

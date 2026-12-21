@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DraftWise · Compare a rewrite</title>
+    <meta
+      name="description"
+      content="Compare technical details in two messages locally, or copy a prompt for a separate review of meaning."
+    />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main">
+        <a class="brand" href="#top"><img src="./mark.svg" width="34" height="34" alt="" />DraftWise</a>
+        <a href="#examples">Saved examples</a><a href="#study">Results</a
+        ><a class="repo" href="https://github.com/HAIXIN-ZHANG/DraftWise">GitHub @external</a>
+      </nav>
+    </header>
+    <main id="top">
+      <h1>Write clearly. <span>Keep your meaning.</span></h1>
+      <p class="lead">Compare an original message with a rewrite from any tool.</p>
+      <section class="board" aria-label="Compare messages">
+        <div class="fields">
+          <div>
+            <label for="original">@file Original</label
+            ><textarea
+              id="original"
+              spellcheck="false"
+              autocomplete="off"
+              autocorrect="off"
+              placeholder="Paste the original message"
+            ></textarea>
+          </div>
+          <div>
+            <label for="rewrite">@pen Rewrite</label
+            ><textarea
+              id="rewrite"
+              spellcheck="false"
+              autocomplete="off"
+              autocorrect="off"
+              placeholder="Paste the edited message"
+            ></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="compare">@arrows Compare</button>
+          <button id="copy">@copy Copy review prompt</button>
+          <button class="quiet" id="clear">@clear Clear both</button>
+        </div>
+        <p class="privacy">
+          @lock
+          <span
+            >Comparison stays in this browser. Pasting the prompt into a chat service sends both texts
+            there.</span
+          >
+        </p>
+        <p id="warning" role="alert"></p>
+        <p id="status" role="status"></p>
+        <div id="fallback" hidden>
+          <label for="manual">Copy manually</label><textarea id="manual" readonly></textarea>
+        </div>
+      </section>
+      <section class="result" aria-labelledby="summary">
+        <h2 id="summary" role="status" aria-live="polite">Literal comparison</h2>
+        <ul id="findings"></ul>
+        <p class="limit">
+          Check certainty, commitments, ownership, negation and conditions separately. Copy the review prompt
+          for a second read.
+        </p>
+        <details>
+          <summary>What gets compared?</summary>
+          <p>
+            Numbers and common units, dates, times, links, tickets, PRs, HTTP methods, API paths, backticked
+            identifiers and environments. Order is ignored. A swap between two fields can go unnoticed.
+            Matches use patterns and can miss context or flag ordinary words.
+          </p>
+        </details>
+      </section>
+      <section class="sub" id="examples">
+        <h2>Saved examples</h2>
+        <p>
+          Explore the review prompt’s recorded replies. Changing your own text never changes these examples.
+        </p>
+        <div class="examples">
+          <div id="cases" role="group" aria-label="Select a saved example"></div>
+          <article aria-live="polite">
+            <h3 id="caseTitle"></h3>
+            <dl>
+              <dt>Original</dt>
+              <dd id="a"></dd>
+              <dt>Rewrite</dt>
+              <dd id="b"></dd>
+              <dt class="blue">Saved result from 20 December 2026</dt>
+              <dd id="reply"></dd>
+            </dl>
+            <p id="annotation"></p>
+          </article>
+        </div>
+      </section>
+      <section class="sub" id="study">
+        <h2>Development-set results</h2>
+        <p>
+          33 fictional pairs contain 36 deliberate changes and 8 legitimate paraphrases. These results
+          describe those examples only.
+        </p>
+        <div class="study">
+          <div>
+            <h3>Browser comparison</h3>
+            <p>
+              <strong>16/16</strong> labelled literal changes caught. No misses in the six supported
+              categories. <strong>0/8</strong> legitimate pairs flagged. This check cannot judge meaning.
+            </p>
+          </div>
+          <div>
+            <h3>Review prompt</h3>
+            <p>
+              <strong>35/36</strong> changes caught, <strong>29/30</strong> high severity and
+              <strong>0/8</strong> legitimate pairs flagged. The prompt contains transformations matching F02,
+              F05, F16 and F21. Its exemptions cover the kinds of paraphrase in all eight legitimate pairs.
+            </p>
+          </div>
+        </div>
+        <p>
+          Either web tool caught <strong>15/36</strong> changes. The prompt ran once per pair. These counts
+          measure detection on constructed examples. The writing API’s own error rate is unknown.
+        </p>
+        <a href="https://github.com/HAIXIN-ZHANG/DraftWise/tree/main/evaluation"
+          >Study design and scoring @external</a
+        >
+      </section>
+    </main>
+    <script type="application/json" id="data">
+      __DATA__
+    </script>
+  </body>
+</html>
