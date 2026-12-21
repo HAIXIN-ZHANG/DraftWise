@@ -117,3 +117,14 @@ test("caps each attempt at 20 seconds and all attempts at 30 seconds", async () 
     jest.useRealTimers();
   }
 });
+
+test("drift experiments disable fallback and return provider token counts", async () => {
+  const fail = fixture({ status: 503, body: { error: { message: "busy" } } }, { body: completed("gpt-6-luna") });
+  await expect(polishWithFallback(fail.client, params, { allowFallback: false })).rejects.toMatchObject({
+    status: 503,
+  });
+  expect(fail.requests).toHaveLength(1);
+  const usage = { input_tokens: 200, output_tokens: 40 };
+  const ok = fixture({ body: { ...completed("gpt-6.1-terra"), usage } });
+  expect((await polishWithFallback(ok.client, params, { allowFallback: false })).usage).toEqual(usage);
+});

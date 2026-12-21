@@ -24,6 +24,7 @@ export type PolishWithFallbackResult = {
   model: string;
   fallbackUsed: boolean;
   attemptCount: number;
+  usage?: { input_tokens: number; output_tokens: number };
 };
 
 class EmptyOpenAIResponseError extends Error {
@@ -38,6 +39,7 @@ class EmptyOpenAIResponseError extends Error {
 export async function polishWithFallback(
   openai: OpenAI,
   params: PolishWithFallbackParams,
+  { allowFallback = true } = {},
 ): Promise<PolishWithFallbackResult> {
   const deadline = performance.now() + overallTimeoutMs;
   const models = qualityModelFallbacks[params.quality];
@@ -105,6 +107,7 @@ export async function polishWithFallback(
 
       return {
         text: polishedText,
+        ...(response.usage ? { usage: response.usage } : {}),
         model: actualModel,
         fallbackUsed: index > 0,
         attemptCount: index + 1,
@@ -112,7 +115,7 @@ export async function polishWithFallback(
     } catch (error) {
       lastError = error;
       const safeError = sanitizeError(error);
-      const willFallback = index < models.length - 1 && shouldFallback(safeError);
+      const willFallback = allowFallback && index < models.length - 1 && shouldFallback(safeError);
 
       logPolishMetadata({
         requestId: params.requestId,
