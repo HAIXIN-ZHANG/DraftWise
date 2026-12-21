@@ -1,15 +1,16 @@
 {
-  "name": "draftwise-ai",
+  "name": "@draftwise/writing-api",
   "version": "0.1.0",
-  "description": "Privacy-conscious AI writing refinement API for macOS and iOS Shortcuts.",
+  "description": "TypeScript API for rewriting messages from Apple Shortcuts.",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HAIXIN-ZHANG/DraftWise-AI.git"
+    "url": "git+https://github.com/HAIXIN-ZHANG/DraftWise.git",
+    "directory": "writing-api"
   },
-  "homepage": "https://github.com/HAIXIN-ZHANG/DraftWise-AI#readme",
+  "homepage": "https://github.com/HAIXIN-ZHANG/DraftWise/tree/main/writing-api#readme",
   "bugs": {
-    "url": "https://github.com/HAIXIN-ZHANG/DraftWise-AI/issues"
+    "url": "https://github.com/HAIXIN-ZHANG/DraftWise/issues"
   },
   "keywords": [
     "ai",

@@ -107,7 +107,7 @@ test('sensitivity range includes every documented alternative, including the str
 
 test('prompt recommendation and every category and change row match the saved run', () => {
   assert.ok(validation.includes('**' + prompt.recommendation + ' for personal review'))
-  assert.ok(read('CHECK-PROMPT.md').includes('**Status: ' + prompt.recommendation + '.**'))
+  assert.ok(read('../prompts/CHECK-PROMPT.md').includes('**Status: ' + prompt.recommendation + '.**'))
   const rows = validation.split('### Hits by category')[1].split('\n')
     .filter(line => line.startsWith('| ') && !/^\| (Category|Change) \|/.test(line))
   assert.deepEqual(rows, tables)

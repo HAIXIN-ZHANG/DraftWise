@@ -1,6 +1,6 @@
 # Manual scoring decisions
 
-Read the output and the blinded pair together under [LABELING.md](../../LABELING.md). The scorer supplies only candidate indices for review. Item Fxx.n means the nth report in Fxx.txt. Credit numbers are one-based change indices within the same pair, in fixture order. A comma awards multiple distinct changes. The script checks overlap and both quotes before accepting any credit.
+Read the output and the blinded pair together under [LABELING.md](../../../LABELING.md). The scorer supplies only candidate indices for review. Item Fxx.n means the nth report in Fxx.txt. Credit numbers are one-based change indices within the same pair, in fixture order. A comma awards multiple distinct changes. The script checks overlap and both quotes before accepting any credit.
 
 All 35 reports were reviewed. Five had multiple candidates (F02.1, F12.1, F16.1, F23.2 and F27.1). Overlap alone never earned credit. The eight exact clean replies were F06, F10, F15, F19, F22, F25, F28 and F33. No other clean wording occurred.
 

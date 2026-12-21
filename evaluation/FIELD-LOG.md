@@ -4,7 +4,7 @@ Optional. To keep a log, copy this file to `FIELD-LOG.local.md` in the repositor
 root (ignored by Git), or keep a private copy outside the checkout. Leave this
 template empty. Never record message text, names, ticket numbers or excerpts.
 
-Record one row per message checked with the [prompt](CHECK-PROMPT.md).
+Record one row per message checked with the [prompt](../prompts/CHECK-PROMPT.md).
 Use only the six fields below.
 
 | Date | Channel | Rewriter | Outcome | Categories (severity) | Finding correct? |
@@ -15,7 +15,7 @@ Use only the six fields below.
 - **Rewriter** — `apple`, `chat` or `skilldock-polish`.
 - **Outcome** — `none` for no warning, `real` for at least one confirmed change
   you would have sent by mistake, or `false` if every warning was unwarranted.
-- **Categories (severity)** — use [category names and severities](LABELING.md)
+- **Categories (severity)** — use [category names and severities](../LABELING.md)
   for confirmed changes only. Enter `n/a` if there were none.
 - **Finding correct?** — `yes` for all correct, `partly` for a mix of correct and
   incorrect warnings, `no` for all incorrect, or `n/a` when there was no warning.

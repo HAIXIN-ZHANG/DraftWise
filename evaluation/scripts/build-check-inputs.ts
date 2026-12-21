@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const read = (file: string) => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
-const block = read('CHECK-PROMPT.md').match(/^```text\r?\n([\s\S]*?)^```\s*$/m)?.[1]
+const block = read('../prompts/CHECK-PROMPT.md').match(/^```text\r?\n([\s\S]*?)^```\s*$/m)?.[1]
 if (!block || !block.includes('[paste original]') || !block.includes('[paste rewrite]')) {
   throw new Error('Missing check prompt block or input placeholders')
 }

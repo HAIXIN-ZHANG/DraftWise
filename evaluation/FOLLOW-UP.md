@@ -4,7 +4,7 @@ The [pilot](README.md) is closed. There is no scheduled collection or maintenanc
 
 ## Personal use
 
-Use the [prompt](CHECK-PROMPT.md) when a message warrants a second read.
+Use the [prompt](../prompts/CHECK-PROMPT.md) when a message warrants a second read.
 An optional [private field log](FIELD-LOG.md) can record occasions when a
 warning prevented a mistake. A clean answer may still hide a change.
 
@@ -18,7 +18,7 @@ months after the pilot, close the follow-up without further work.
 Keep personal study data in a separate private copy. The empty data files in
 this public repository are tracked by Git. Do not commit private messages.
 
-The [protocol](natural/PROTOCOL.md) and [checklist](natural/CHECKLIST.md)
+The [protocol](../natural/PROTOCOL.md) and [checklist](../natural/CHECKLIST.md)
 describe a separate, optional study with author-written originals and manually
 collected rewrites. Do not substitute pilot cases, field-log entries or
 simulated rewrites. Only after collection and labelling, run the offline

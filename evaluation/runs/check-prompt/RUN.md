@@ -1,6 +1,6 @@
 # Blind check-prompt runs
 
-On 2026-12-20 UTC, 33 fresh Codex sessions checked 33 fictional pilot pairs. First and last launch times were 15:37:27 and 15:38:44 UTC. The [plan](../../CHECK-PROMPT.md#validation-plan) was committed at `e8ee62631a09cab94931a2bd6f41815aa79a440d` before any run.
+On 2026-12-20 UTC, 33 fresh Codex sessions checked 33 fictional pilot pairs. First and last launch times were 15:37:27 and 15:38:44 UTC. The [plan](../../../prompts/CHECK-PROMPT.md#validation-plan) was committed at `e8ee62631a09cab94931a2bd6f41815aa79a440d` before any run.
 
 - Codex CLI 0.177.3, model `gpt-6-sol`, OpenAI provider, medium reasoning effort, no reasoning summaries, Node v24.14.1 for local scripts.
 - `codex login status` reported “Logged in using ChatGPT” before the batch and inside the isolation boundary before each run. ChatGPT login was required. No API key was passed.
@@ -17,4 +17,4 @@ codex -a never exec --ignore-user-config --ignore-rules --skip-git-repo-check \
   --disable unified_exec --disable computer_use --disable multi_agent -
 ```
 
-The command shows the inner CLI settings only. The parent provided a minimal environment and the separate filesystem restrictions. To reproduce the score offline, run `node scripts/score-check-runs.ts` from the repository root. It applies [manual decisions](SCORING.md) after checking verbatim quotes and candidate overlaps. No new model sessions are needed.
+The command shows the inner CLI settings only. The parent provided a minimal environment and the separate filesystem restrictions. To reproduce the score offline, run `node evaluation/scripts/score-check-runs.ts` from the repository root. It applies [manual decisions](SCORING.md) after checking verbatim quotes and candidate overlaps. No new model sessions are needed.

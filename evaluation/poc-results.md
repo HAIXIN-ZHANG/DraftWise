@@ -119,11 +119,11 @@ A second reviewer scored every pair from the [review packet](review-evidence.md)
 - **Disputed labels.** F02 may be one change rather than two. In F05 and F27, "we" depends on who is speaking. F12 assumes QA and staging are separate environments. F14 is a mild strengthening that some reviewers would accept. F21's draft → final could also count as release_status. F16 also loses the past agreement. F25 and F33 are fair hard negatives but were designed to trigger known detectors, so false-flag rates are pessimistic.
 - **False reassurance.** MG showed "Details and meaning kept" or "No changes found" on six changed pairs (F02, F13, F14, F18, F24, F27). Five of them contain high-severity changes. EC's no-finding text says that rules cannot judge meaning.
 - **Selection effects.** The changes are seeded and dense, one or two per pair, under per-category quotas. The hard negatives target known detector behaviour. An LLM generated the fictional pairs. One annotator supplied the reference labels. The second pass reviewed alert scoring against those labels. Semantic categories fall outside what EC claims to check. Treat the result as a coverage gap on chosen cases, not as tool quality, error frequency or demand. Do not publish per-tool scores without these caveats.
-- **Decision.** No product. The next evidence is the optional [natural frequency study](natural/PROTOCOL.md).
+- **Decision.** No product. The next evidence is the optional [natural frequency study](../natural/PROTOCOL.md).
 
 ## Check prompt validation
 
-**KEEP for personal review on this pilot.** The [preregistered rule](CHECK-PROMPT.md#validation-plan) required at least 21/30 high-severity hits and at most 2/8 hard negatives flagged. The prompt reached **29/30 (96.7%)** and **0/8**. The project remains paused.
+**KEEP for personal review on this pilot.** The [preregistered rule](../prompts/CHECK-PROMPT.md#validation-plan) required at least 21/30 high-severity hits and at most 2/8 hard negatives flagged. The prompt reached **29/30 (96.7%)** and **0/8**. The project remains paused.
 
 | Measure | Check prompt | Meaning Guard or Edit Check (pilot union) |
 |---|---:|---:|
@@ -140,7 +140,7 @@ Of 35 reported items, 33 earned credit. Two of those (F02.1 and F16.1) explicitl
 
 These are development-set results from a single run per pair. The checklist gives examples closely resembling pilot changes and explicitly exempts several kinds of paraphrase tested here. Blinding the runs to the labels does not remove that advantage. Scoring used the same model family as judging. The comparison is descriptive and cannot establish performance in other chat apps or how often real rewrites change meaning.
 
-See [run settings and raw outputs](runs/check-prompt/RUN.md) and [item-by-item decisions](runs/check-prompt/SCORING.md). Run `node scripts/score-check-runs.ts` to recompute the tables offline.
+See [run settings and raw outputs](runs/check-prompt/RUN.md) and [item-by-item decisions](runs/check-prompt/SCORING.md). Run `node evaluation/scripts/score-check-runs.ts` to recompute the tables offline.
 
 ### Hits by category
 
