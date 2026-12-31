@@ -16,8 +16,8 @@ remain in this repository under their original IDs. The optional
 This repository was renamed from `rewrite-fidelity-eval`. The five commits
 from the main branch of the original `DraftWise-AI` repository were imported under
 `writing-api/`. The import preserves file contents, commit order, names and dates.
-It omits the old deployment workflow and server templates, uses a personal
-email for author and committer, and removes one obsolete CI skip marker.
+It omits the old deployment workflow, server templates and one obsolete CI skip
+marker.
 The original commit IDs below identify the source revisions. Follow the imported links to browse the preserved code.
 
 | Original API | Imported API |
